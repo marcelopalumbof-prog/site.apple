@@ -1,10 +1,11 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { adjustedDuration, prefersReducedMotion } from '@/lib/animations';
-import { Apple, Menu, X, Search, ShoppingBag } from 'lucide-react';
+import { Menu, X, Search, ShoppingBag } from 'lucide-react';
 
 const links = [
   { href: '#hero', label: 'Início' },
@@ -48,12 +49,19 @@ export default function Navbar() {
         {/* Logo */}
         <Link
           href="#hero"
-          className="flex items-center gap-2 data-magnet"
+          className="flex items-center gap-3 data-magnet"
           aria-label="Apple iPhone Duo — página inicial"
+          style={{ willChange: 'transform' }}
         >
-          <div className="w-8 h-8 rounded-lg bg-white flex items-center justify-center text-apple-blue font-bold text-xs tracking-tighter shadow-[0_0_20px_rgba(255,255,255,0.3)]">
-            <Apple size={16} />
-          </div>
+          <Image
+            src="/images/logo-apple.webp"
+            alt="Apple"
+            width={32}
+            height={32}
+            className="w-8 h-8"
+            style={{ willChange: 'transform' }}
+            priority
+          />
           <span className="font-display font-medium tracking-tight text-white text-[clamp(1rem,1.2vw,1.25rem)]">
             iPhone Duo
           </span>

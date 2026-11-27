@@ -1,24 +1,23 @@
 'use client';
 
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useRef, useCallback } from 'react';
 import { gsap } from 'gsap';
-import { prefersReducedMotion, adjustedDuration } from '@/lib/animations';
+import { adjustedDuration, prefersReducedMotion } from '@/lib/animations';
 
 /**
  * MagneticCursor
- * - Cursor customizado que segue o mouse com leve atraso (suavização).
- * - Expande ("magnesismo") ao passar sobre elementos com data-magnet.
- * - Esconde o cursor nativo e mostra um ponto + anel.
+ * - Cursor customizado que segue o mouse com leve atraso.
+ * - Expande ao passar sobre elementos [data-magnet].
+ * - Sem uso de useState para evitar re-renders por movimento do mouse.
  * - Desativado em touch devices e prefers-reduced-motion.
  */
 export default function MagneticCursor() {
-  const [isVisible, setIsVisible] = useState(false);
-  const [isActive, setIsActive] = useState(false);
   const cursorRef = useRef<HTMLDivElement | null>(null);
   const ringRef = useRef<HTMLDivElement | null>(null);
   const posRef = useRef({ x: 0, y: 0 });
   const mouseRef = useRef({ x: 0, y: 0 });
   const rafRef = useRef<number | null>(null);
+  const isActiveRef = useRef(false);
 
   const updateCursor = useCallback(() => {
     const cursor = cursorRef.current;
@@ -28,23 +27,21 @@ export default function MagneticCursor() {
     const dx = mouseRef.current.x - posRef.current.x;
     const dy = mouseRef.current.y - posRef.current.y;
 
-    // Interpolação suave (lerp) para movimento fluido a 60fps
     posRef.current.x += dx * 0.15;
     posRef.current.y += dy * 0.15;
 
-    cursor.style.transform = `translate(${posRef.current.x}px, ${posRef.current.y}px) translate3d(0,0,0)`;
-    ring.style.transform = `translate(${posRef.current.x}px, ${posRef.current.y}px) translate3d(0,0,0)`;
+    const transform = `translate(${posRef.current.x}px, ${posRef.current.y}px) translate3d(0,0,0)`;
+    cursor.style.transform = transform;
+    ring.style.transform = transform;
 
     rafRef.current = requestAnimationFrame(updateCursor);
   }, []);
 
   useEffect(() => {
     if (prefersReducedMotion() || window.matchMedia('(pointer: coarse)').matches) {
-      // Não renderiza cursor em touch ou movimento reduzido
       return;
     }
 
-    // Cria os elementos do cursor dinamicamente
     const cursor = document.createElement('div');
     const ring = document.createElement('div');
 
@@ -57,6 +54,7 @@ export default function MagneticCursor() {
       pointerEvents: 'none',
       zIndex: '999999',
       transform: 'translate(-50%, -50%) translate3d(0,0,0)',
+      willChange: 'transform',
       transition: 'transform 0.1s ease-out',
     });
 
@@ -69,6 +67,7 @@ export default function MagneticCursor() {
       pointerEvents: 'none',
       zIndex: '999998',
       transform: 'translate(-50%, -50%) translate3d(0,0,0)',
+      willChange: 'transform',
       transition:
         'width 0.3s cubic-bezier(0.2,0,0,1), height 0.3s cubic-bezier(0.2,0,0,1), border-color 0.3s ease',
       mixBlendMode: 'difference',
@@ -82,18 +81,36 @@ export default function MagneticCursor() {
     ringRef.current = ring;
 
     const onMouseMove = (e: MouseEvent) => {
-      setIsVisible(true);
       mouseRef.current.x = e.clientX;
       mouseRef.current.y = e.clientY;
     };
 
-    const onMouseEnter = () => setIsActive(true);
-    const onMouseLeave = () => setIsActive(false);
+    const onMouseEnter = () => {
+      isActiveRef.current = true;
+      gsap.to(ring, {
+        duration: adjustedDuration(0.3),
+        width: 60,
+        height: 60,
+        borderColor: '#0071e3',
+        ease: 'power2.out',
+      });
+    };
 
-    // Ativa magnesismo em elementos [data-magnet]
-    document.addEventListener('mousemove', onMouseMove);
+    const onMouseLeave = () => {
+      isActiveRef.current = false;
+      gsap.to(ring, {
+        duration: adjustedDuration(0.3),
+        width: 40,
+        height: 40,
+        borderColor: 'rgba(255,255,255,0.4)',
+        ease: 'power2.out',
+      });
+    };
+
+    document.addEventListener('mousemove', onMouseMove, { passive: true });
     document.addEventListener('mouseenter', onMouseEnter, true);
     document.addEventListener('mouseleave', onMouseLeave, true);
+
     document.querySelectorAll('[data-magnet]').forEach((el) => {
       el.addEventListener('mouseenter', onMouseEnter);
       el.addEventListener('mouseleave', onMouseLeave);
@@ -116,28 +133,5 @@ export default function MagneticCursor() {
     };
   }, []);
 
-  // Aplica escala de magnesismo via GSAP quando ativo
-  useEffect(() => {
-    const ring = ringRef.current;
-    if (!ring) return;
-    if (isActive) {
-      gsap.to(ring, {
-        duration: adjustedDuration(0.3),
-        width: 60,
-        height: 60,
-        borderColor: '#0071e3',
-        ease: 'power2.out',
-      });
-    } else {
-      gsap.to(ring, {
-        duration: adjustedDuration(0.3),
-        width: 40,
-        height: 40,
-        borderColor: 'rgba(255,255,255,0.4)',
-        ease: 'power2.out',
-      });
-    }
-  }, [isActive]);
-
-  return null; // renderiza apenas no DOM via document.body
+  return null;
 }
