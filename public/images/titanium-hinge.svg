@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 1200 1200" fill="none">
+  <rect width="1200" height="1200" fill="#f5f5f7"/>
+  <!-- Dobradiça de titânio -->
+  <rect x="400" y="400" width="400" height="400" rx="80" fill="#e6e6e9"/>
+  <rect x="420" y="420" width="360" height="360" rx="70" fill="#d9d9dc"/>
+  <!-- Linha central da dobradiça -->
+  <rect x="590" y="420" width="20" height="360" rx="10" fill="#c7c7cc"/>
+  <!-- Reflexo metálico -->
+  <path d="M400 400 Q600 200 800 400 Q600 600 400 400" fill="#ffffff" opacity="0.15"/>
+  <path d="M420 420 Q600 350 780 420 Q600 550 420 420" fill="#ffffff" opacity="0.1"/>
+  <!-- Detalhes de usinagem -->
+  <circle cx="500" cy="500" r="10" fill="#c7c7cc" opacity="0.5"/>
+  <circle cx="700" cy="500" r="10" fill="#c7c7cc" opacity="0.5"/>
+  <circle cx="500" cy="700" r="10" fill="#c7c7cc" opacity="0.5"/>
+  <circle cx="700" cy="700" r="10" fill="#c7c7cc" opacity="0.5"/>
+</svg>

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1200" viewBox="0 0 1600 1200" fill="none">
+  <rect width="1600" height="1200" fill="#ffffff"/>
+  <!-- Sombra suave -->
+  <rect x="0" y="0" width="1600" height="1200" fill="#000000" opacity="0.03"/>
+  <!-- iPhone Duo aberto (formato tablet) -->
+  <rect x="150" y="150" width="1300" height="900" rx="60" fill="#f5f5f7"/>
+  <rect x="160" y="160" width="1280" height="880" rx="55" fill="#ffffff"/>
+  <!-- Dobradiça central -->
+  <rect x="790" y="160" width="20" height="880" rx="10" fill="#e6e6e9"/>
+  <!-- Parte esquerda (tela) -->
+  <rect x="170" y="170" width="600" height="860" rx="40" fill="#ffffff"/>
+  <!-- Deserto na tela esquerda -->
+  <rect x="170" y="170" width="600" height="860" rx="40">
+    <defs>
+      <linearGradient id="desertLeft" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#e8dcc6"/>
+        <stop offset="100%" stop-color="#d4c3a8"/>
+      </linearGradient>
+    </defs>
+    <rect x="170" y="170" width="600" height="860" rx="40" fill="url(#desertLeft)"/>
+    <path d="M200 500 Q400 300 600 500 Q800 300 770 500" fill="none" stroke="#c6b8a0" stroke-width="30" opacity="0.6"/>
+  </rect>
+  <!-- Parte direita (tela) -->
+  <rect x="810" y="170" width="600" height="860" rx="40" fill="#ffffff"/>
+  <rect x="810" y="170" width="600" height="860" rx="40">
+    <defs>
+      <linearGradient id="desertRight" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#e8dcc6"/>
+        <stop offset="100%" stop-color="#d4c3a8"/>
+      </linearGradient>
+    </defs>
+    <rect x="810" y="170" width="600" height="860" rx="40" fill="url(#desertRight)"/>
+    <path d="M840 500 Q1040 300 1240 500 Q1440 300 1410 500" fill="none" stroke="#c6b8a0" stroke-width="30" opacity="0.6"/>
+  </rect>
+  <!-- Linha da dobra na tela -->
+  <rect x="785" y="170" width="30" height="860" rx="15" fill="#000000" opacity="0.1"/>
+  <!-- Câmeras na parte esquerda externa -->
+  <circle cx="260" cy="320" r="35" fill="#2a2a2a"/>
+  <circle cx="260" cy="320" r="24" fill="#1a1a1a"/>
+  <circle cx="340" cy="320" r="35" fill="#2a2a2a"/>
+  <circle cx="340" cy="320" r="24" fill="#1a1a1a"/>
+  <rect x="410" cy="330" width="20" height="10" rx="5" fill="#2a2a2a"/>
+  <!-- Botões laterais -->
+  <rect x="168" y="500" width="10" height="70" rx="5" fill="#d4d4d8"/>
+  <rect x="168" y="700" width="10" height="70" rx="5" fill="#d4d4d8"/>
+</svg>

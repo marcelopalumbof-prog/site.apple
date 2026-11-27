@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 1200 1200" fill="none">
+  <rect width="1200" height="1200" fill="#000000"/>
+  <!-- Módulo de câmeras -->
+  <circle cx="600" cy="500" r="200" fill="#0a0a0a" opacity="0.8"/>
+  <circle cx="600" cy="500" r="220" stroke="#ffffff" stroke-width="1" opacity="0.1"/>
+  <!-- Lente principal -->
+  <circle cx="420" cy="500" r="60" fill="#000000"/>
+  <circle cx="420" cy="500" r="48" stroke="#ffffff" stroke-width="2" opacity="0.3"/>
+  <circle cx="420" cy="500" r="30" fill="#1a1a1a"/>
+  <circle cx="420" cy="500" r="18" fill="#000000"/>
+  <!-- Lente ultrawide -->
+  <circle cx="780" cy="500" r="50" fill="#000000"/>
+  <circle cx="780" cy="500" r="40" stroke="#ffffff" stroke-width="2" opacity="0.3"/>
+  <circle cx="780" cy="500" r="24" fill="#1a1a1a"/>
+  <!-- Flash -->
+  <circle cx="600" cy="700" r="22" fill="#1a1a1a"/>
+  <!-- Reflexo de estúdio -->
+  <path d="M600 100 Q600 -200 600 100 Q600 300 600 100" fill="#ffffff" opacity="0.06"/>
+  <path d="M400 600 Q200 600 400 600 Q600 600 400 600" fill="#ffffff" opacity="0.04"/>
+</svg>
