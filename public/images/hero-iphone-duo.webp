@@ -1,37 +1,39 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1600" viewBox="0 0 1200 1600" fill="none">
   <rect width="1200" height="1600" fill="#000000"/>
-  <!-- Chassi titânio rosa -->
-  <rect x="200" y="120" width="800" height="1360" rx="120" fill="#9a7e8c"/>
-  <rect x="210" y="130" width="780" height="1340" rx="115" fill="#8a6e7c"/>
-  <!-- Câmeras traseiras -->
-  <circle cx="420" cy="300" r="40" fill="#1a1a1a"/>
-  <circle cx="420" cy="300" r="28" fill="#0a0a0a"/>
-  <circle cx="580" cy="300" r="40" fill="#1a1a1a"/>
-  <circle cx="580" cy="300" r="28" fill="#0a0a0a"/>
-  <circle cx="500" cy="300" r="40" fill="#1a1a1a"/>
-  <circle cx="500" cy="300" r="28" fill="#0a0a0a"/>
-  <circle cx="420" cy="300" r="8" fill="#333"/>
-  <circle cx="580" cy="300" r="8" fill="#333"/>
-  <circle cx="500" cy="300" r="8" fill="#333"/>
-  <!-- Flash -->
-  <rect x="680" y="310" width="24" height="12" rx="6" fill="#1a1a1a"/>
+  <!-- Chassi titânio rosa escuro -->
+  <rect x="200" y="120" width="800" height="1360" rx="120" fill="#7a5e6c"/>
+  <rect x="210" y="130" width="780" height="1340" rx="115" fill="#6a4e5c"/>
+  <!-- Módulo de câmeras traseiro -->
+  <rect x="290" y="200" width="320" height="180" rx="50" fill="#8a6e7c"/>
+  <circle cx="370" cy="300" r="45" fill="#1a1a1a"/>
+  <circle cx="370" cy="300" r="32" fill="#0a0a0a"/>
+  <circle cx="470" cy="300" r="45" fill="#1a1a1a"/>
+  <circle cx="470" cy="300" r="32" fill="#0a0a0a"/>
+  <circle cx="420" cy="300" r="45" fill="#1a1a1a"/>
+  <circle cx="420" cy="300" r="32" fill="#0a0a0a"/>
+  <circle cx="370" cy="300" r="9" fill="#444"/>
+  <circle cx="470" cy="300" r="9" fill="#444"/>
+  <circle cx="420" cy="300" r="9" fill="#444"/>
+  <rect x="520" y="230" width="26" height="12" rx="6" fill="#1a1a1a"/>
+  <circle cx="530" cy="255" r="4" fill="#888"/>
+  <circle cx="560" cy="255" r="4" fill="#888"/>
   <!-- Botões laterais -->
-  <rect x="218" y="500" width="12" height="80" rx="6" fill="#7a5e6c"/>
-  <rect x="218" y="700" width="12" height="80" rx="6" fill="#7a5e6c"/>
-  <rect x="218" y="900" width="12" height="30" rx="6" fill="#7a5e6c"/>
-  <!-- Logo Apple -->
-  <path d="M600 980 Q590 970 580 970 Q560 970 550 980 Q540 990 540 1000 Q540 1020 560 1040 Q590 1060 600 1070 Q610 1060 640 1040 Q660 1020 660 1000 Q660 990 650 980 Q630 970 610 970 Q600 970 590 980" fill="#666666" opacity="0.15"/>
-  <!-- Tela interna (dobrada) -->
+  <rect x="218" y="500" width="12" height="90" rx="6" fill="#5a4450"/>
+  <rect x="218" y="720" width="12" height="90" rx="6" fill="#5a4450"/>
+  <rect x="218" y="940" width="12" height="34" rx="6" fill="#5a4450"/>
+  <!-- Logo Apple sutil -->
+  <path d="M600 980 Q590 970 580 970 Q560 970 550 980 Q540 990 540 1000 Q540 1020 560 1040 Q590 1060 600 1070 Q610 1060 640 1040 Q660 1020 660 1000 Q660 990 650 980 Q630 970 610 970 Q600 970 590 980" fill="#4a3642" opacity="0.3"/>
+  <!-- Tela interna (dobrada, à direita) -->
   <rect x="520" y="300" width="600" height="1100" rx="60" fill="#1a1a1a"/>
   <rect x="530" y="310" width="580" height="1080" rx="55" fill="#0a0a0a"/>
-  <!-- Linhas curvas abstratas na tela -->
-  <path d="M560 400 Q650 350 750 400 Q850 450 900 550" stroke="#a77e8c" stroke-width="12" fill="none" opacity="0.4"/>
-  <path d="M560 600 Q650 550 750 600 Q850 650 900 750" stroke="#a77e8c" stroke-width="14" fill="none" opacity="0.35"/>
-  <path d="M560 800 Q650 750 750 800 Q850 850 900 950" stroke="#a77e8c" stroke-width="16" fill="none" opacity="0.3"/>
-  <path d="M560 1000 Q650 950 750 1000 Q850 1050 900 1150" stroke="#a77e8c" stroke-width="14" fill="none" opacity="0.25"/>
-  <path d="M560 1200 Q650 1150 750 1200 Q850 1250 900 1350" stroke="#a77e8c" stroke-width="12" fill="none" opacity="0.2"/>
+  <!-- Linhas abstratas na tela -->
+  <path d="M560 420 Q650 370 760 420 Q870 470 920 570" stroke="#a77e8c" stroke-width="14" fill="none" opacity="0.5"/>
+  <path d="M560 640 Q650 590 760 640 Q870 690 920 790" stroke="#a77e8c" stroke-width="16" fill="none" opacity="0.4"/>
+  <path d="M560 860 Q650 810 760 860 Q870 910 920 1010" stroke="#a77e8c" stroke-width="14" fill="none" opacity="0.35"/>
+  <path d="M560 1080 Q650 1030 760 1080 Q870 1130 920 1230" stroke="#a77e8c" stroke-width="12" fill="none" opacity="0.3"/>
   <!-- Notch -->
-  <rect x="780" y="330" width="120" height="40" rx="20" fill="#000000"/>
-  <!-- Reflexo de luz de estúdio -->
-  <path d="M200 120 Q600 -100 1000 120 Q600 200 200 120" fill="#ffffff" opacity="0.08"/>
+  <rect x="780" y="330" width="120" height="42" rx="21" fill="#000000"/>
+  <!-- Reflexo estúdio -->
+  <path d="M200 120 Q600 -120 1000 120 Q600 240 200 120" fill="#ffffff" opacity="0.08"/>
+  <ellipse cx="600" cy="1580" rx="320" ry="80" fill="#000000" opacity="0.25"/>
 </svg>

@@ -131,7 +131,7 @@ export default function InnerScreen({ className }: InnerScreenProps) {
                   data-magnet
                 >
                   <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-white/10 to-transparent flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-300" data-magnet>
-                    <span className="text-2xl" aria-hidden="true">{getIconEmoji(app.name)}</span>
+                    <AppIcon name={app.name} />
                   </div>
                   <span className="text-[0.8rem] font-medium text-white leading-tight text-center">
                     {app.name}
@@ -149,16 +149,109 @@ export default function InnerScreen({ className }: InnerScreenProps) {
   );
 }
 
-function getIconEmoji(name: string): string {
-  const map: Record<string, string> = {
-    Mensagens: '💬',
-    Fotos: '📷',
-    Safari: '🧭',
-    Música: '🎵',
-    Mapas: '🗺️',
-    Notas: '📝',
-    Calendário: '📅',
-    Ajustes: '⚙️',
+/**
+ * AppIcon
+ * - Ícones realistas de app estilo iOS, desenhados em SVG.
+ * - Substitui emojis por ícones vetoriais consistentes com o visual premium.
+ */
+function AppIcon({ name }: { name: string }) {
+  const colorMap: Record<string, string> = {
+    Mensagens: '#22c55e',
+    Fotos: '#fbbf24',
+    Safari: '#2563eb',
+    Música: '#ef4444',
+    Mapas: '#0ea5e9',
+    Notas: '#eab308',
+    Calendário: '#ef4444',
+    Ajustes: '#6b7280',
   };
-  return map[name] || '•';
+
+  const iconColor = colorMap[name] || '#9ca3af';
+
+  return (
+    <svg
+      width="32"
+      height="32"
+      viewBox="0 0 32 32"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      role="img"
+      aria-label={name}
+    >
+      {/* Background do ícone */}
+      <rect width="32" height="32" rx="8" fill="url(#app-icon-gradient)" />
+      <defs>
+        <linearGradient id="app-icon-gradient" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={iconColor} stopOpacity="0.9" />
+          <stop offset="100%" stopColor={iconColor} stopOpacity="0.7" />
+        </linearGradient>
+      </defs>
+
+      {/* Ícones específicos */}
+      {name === 'Mensagens' && (
+        <>
+          <path
+            d="M10 10 Q16 10 22 16 Q16 22 10 22 Q4 22 4 16 Q10 10 10 10 Z"
+            fill="white"
+            stroke="white"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path d="M8 16 L24 16 M16 10 L16 22" stroke="white" strokeWidth="2" strokeLinecap="round" opacity="0.6" />
+        </>
+      )}
+      {name === 'Fotos' && (
+        <>
+          <rect x="6" y="6" width="20" height="20" rx="4" fill="white" />
+          <circle cx="16" cy="16" r="5" fill={iconColor} />
+          <circle cx="16" cy="16" r="2" fill="white" />
+          <path d="M11 11 Q16 6 21 11" stroke="white" strokeWidth="2" strokeLinecap="round" opacity="0.5" />
+        </>
+      )}
+      {name === 'Safari' && (
+        <>
+          <path d="M8 24 L24 24 L16 8 Z" fill="white" />
+          <circle cx="16" cy="16" r="3" fill={iconColor} />
+          <path d="M16 13 Q16 13 19 16 Q16 19 16 13" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" opacity="0.7" />
+        </>
+      )}
+      {name === 'Música' && (
+        <>
+          <path d="M10 26 L10 10 Q10 4 16 4 Q22 4 22 10 L22 26" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" />
+          <path d="M16 16 L16 26 M12 20 Q16 16 20 20" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" opacity="0.8" />
+          <circle cx="16" cy="20" r="2" fill="white" />
+        </>
+      )}
+      {name === 'Mapas' && (
+        <>
+          <path d="M10 10 Q16 4 22 10 Q22 16 16 22 Q10 16 10 10 Z" fill="white" />
+          <path d="M14 14 L18 18 M16 14 Q16 14 18 16 Q16 18 14 14" stroke="white" strokeWidth="2" strokeLinecap="round" opacity="0.8" />
+          <circle cx="16" cy="16" r="1.5" fill={iconColor} />
+        </>
+      )}
+      {name === 'Notas' && (
+        <>
+          <rect x="8" y="6" width="16" height="20" rx="2" fill="white" />
+          <path d="M8 10 H24 M8 14 H22 M8 18 H20 M8 22 H18" stroke={iconColor} strokeWidth="2" strokeLinecap="round" opacity="0.7" />
+          <path d="M24 6 V26" stroke={iconColor} strokeWidth="2" strokeLinecap="round" opacity="0.5" />
+        </>
+      )}
+      {name === 'Calendário' && (
+        <>
+          <rect x="6" y="6" width="20" height="20" rx="2" fill="white" />
+          <rect x="10" y="6" width="12" height="4" rx="1" fill={iconColor} />
+          <path d="M10 12 H22 M10 16 H22 M10 20 H22" stroke={iconColor} strokeWidth="2" strokeLinecap="round" opacity="0.6" />
+          <rect x="14" y="24" width="4" height="4" fill={iconColor} />
+        </>
+      )}
+      {name === 'Ajustes' && (
+        <>
+          <path d="M16 8 Q16 4 20 4 Q24 8 24 12 Q24 16 20 16 Q24 20 20 20 Q16 24 12 20 Q8 20 8 16 Q8 12 12 12 Q4 8 4 4 Q8 4 8 8 Q4 12 4 16 Q12 16 12 20 Q8 20 8 24 Q4 24 4 28 Q12 28 12 24 Q16 28 16 24 Q20 24 20 20 Q24 20 24 16 Q20 12 20 8 Q16 4 16 8 Z" fill="white" />
+          <circle cx="16" cy="16" r="4" fill={iconColor} />
+        </>
+      )}
+    </svg>
+  );
 }
