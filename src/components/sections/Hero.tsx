@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -90,28 +91,20 @@ export default function Hero() {
       {/* Sobreposição de luz de estúdio sutil */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_transparent_0%,_rgba(0,0,0,0.6)_100%)] pointer-events-none" />
 
-      {/* iPhone Duo flutuando - representação visual (placeholder SVG) */}
+      {/* iPhone Duo flutuando - imagem real otimizada */}
       <div
         ref={phoneRef}
         className="relative w-full max-w-md aspect-[9/19] flex items-center justify-center z-10"
-        aria-label="iPhone Duo dobrável"
-        role="img"
-        aria-busy="true"
       >
-        {/* Moldura do dispositivo (vidro fosco) */}
-        <div className="relative w-[88%] h-full rounded-[3rem] bg-white/5 backdrop-blur-md border border-white/10 shadow-premium overflow-hidden">
-          {/* Tela do aparelho (dobrada) */}
-          <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-            <div className="w-32 h-32 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center shadow-[0_0_40px_rgba(255,255,255,0.15)]">
-              {/* Dois círculos representando as duas telas */}
-              <div className="w-full h-full rounded-[1.5rem] bg-gradient-to-br from-apple-blue/20 to-transparent flex items-center justify-center">
-                <span className="text-[0.7rem] font-medium tracking-tighter text-apple-blue/60 uppercase">
-                  DUO
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
+        <Image
+          src="/images/hero-iphone-duo.webp"
+          alt="iPhone Duo dobrável em titânio rosa, exibido contra fundo preto com tela interna iluminada"
+          width={1200}
+          height={1600}
+          priority
+          className="w-full h-full object-contain z-10"
+          style={{ objectFit: 'contain' }}
+        />
       </div>
 
       {/* Conteúdo textual à esquerda (empilhado sobre o hero em desktop) */}

@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -108,9 +109,18 @@ export default function InnerScreen({ className }: InnerScreenProps) {
 
         {/* Dispositivo aberto com apps */}
         <div className="relative w-full max-w-5xl mx-auto aspect-[3/4] flex items-center justify-center">
+          <Image
+            src="/images/inner-screen-iphone-duo.webp"
+            alt="iPhone Duo aberto no formato tablet exibindo tela interna com paisagem de dunas"
+            width={1600}
+            height={1200}
+            loading="lazy"
+            className="w-full h-full object-contain z-10"
+            style={{ objectFit: 'contain' }}
+          />
           <div
             ref={appsRef}
-            className="relative w-full h-full rounded-[2.5rem] bg-white/5 backdrop-blur-md border border-white/10 shadow-premium overflow-hidden flex items-center justify-center p-8 md:p-16"
+            className="absolute inset-0 flex items-center justify-center p-8 md:p-16 pointer-events-none z-20"
           >
             {/* Grade de apps com parallax */}
             <div className="grid grid-cols-4 gap-6 md:gap-8 w-full h-full max-w-[600px]">

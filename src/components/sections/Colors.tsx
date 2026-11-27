@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -136,19 +137,16 @@ export default function Colors({ className }: ColorsProps) {
 
         {/* Dispositivo na cor selecionada */}
         <div className="flex justify-center items-end min-h-[500px]">
-          <div
-            ref={deviceRef}
-            className="relative w-full max-w-md aspect-[9/19] rounded-[3rem] bg-white/5 backdrop-blur-md border border-white/10 shadow-premium flex flex-col items-center justify-center p-10 transition-colors duration-500"
-            style={{ backgroundColor: selectedColor.device }}
-            role="img"
-            aria-label={`iPhone Duo na cor ${selectedColor.name}`}
-            aria-busy="true"
-          >
-            <div className="w-32 h-32 rounded-[2rem] bg-white/10 border border-white/20 flex items-center justify-center shadow-[0_0_40px_rgba(255,255,255,0.15)]">
-              <span className="text-[1rem] font-medium tracking-tighter text-white/90 uppercase">
-                DUO
-              </span>
-            </div>
+          <div ref={deviceRef} className="relative w-full max-w-md aspect-[9/19] z-10">
+            <Image
+              src="/images/colors-iphone-duo-orange.webp"
+              alt={`iPhone Duo na cor ${selectedColor.name}`}
+              width={1200}
+              height={1600}
+              loading="lazy"
+              className="w-full h-full object-contain transition-colors duration-500"
+              style={{ objectFit: 'contain' }}
+            />
           </div>
         </div>
 

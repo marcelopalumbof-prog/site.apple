@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -106,29 +107,16 @@ export default function Titanium({ className }: TitaniumProps) {
 
           {/* Direita: macro dobradiça */}
           <div className="relative flex justify-center h-[500px]">
-            <div
-              ref={hingeRef}
-              className="relative w-80 h-[320px] rounded-[3rem] bg-white/3 backdrop-blur-md border border-white/10 shadow-premium flex items-center justify-center p-10"
-              role="img"
-              aria-label="Dobradiça de titânio do iPhone Duo em macro"
-              aria-busy="true"
-            >
-              {/* Representação da dobradiça */}
-              <div className="relative w-full h-full flex items-center justify-center">
-                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-40 animate-[sweep_5s_infinite] rounded-[3rem]" />
-                <div className="relative z-10 flex flex-col items-center gap-4">
-                  <div className="w-24 h-1 rounded-full bg-white/20 relative">
-                    <div className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-1 bg-white/40" />
-                  </div>
-                  <div className="flex gap-2">
-                    <div className="w-8 h-8 rounded-full bg-white/10 border border-white/20" />
-                    <div className="w-8 h-8 rounded-full bg-white/10 border border-white/20" />
-                  </div>
-                  <span className="text-[0.7rem] font-medium tracking-widest text-white/60 uppercase">
-                    Trava de titânio
-                  </span>
-                </div>
-              </div>
+            <div ref={hingeRef} className="relative w-full max-w-md h-[500px] flex items-center justify-center z-10">
+              <Image
+                src="/images/titanium-hinge.webp"
+                alt="Macro da dobradiça de titânio grau 5 do iPhone Duo"
+                width={1200}
+                height={1200}
+                loading="lazy"
+                className="w-full h-full object-contain z-10"
+                style={{ objectFit: 'contain' }}
+              />
             </div>
           </div>
         </div>

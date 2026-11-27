@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -107,28 +108,16 @@ export default function Cameras({ className }: CamerasProps) {
 
           {/* Módulo de câmeras com zoom */}
           <div className="relative flex justify-center h-[500px]">
-            <div
-              ref={cameraModuleRef}
-              className="relative w-80 h-80 rounded-3xl bg-white/5 backdrop-blur-md border border-white/10 shadow-premium flex items-center justify-center p-8"
-              role="img"
-              aria-label="Módulo de câmeras triplo do iPhone Duo"
-              aria-busy="true"
-            >
-              {/* Lentes */}
-              <div className="flex gap-4">
-                <div className="w-24 h-24 rounded-full bg-black border-4 border-white/20 relative overflow-shadow">
-                  <div className="absolute inset-0 bg-white/5 animate-pulse" />
-                  <div className="absolute inset-1 rounded-full border-2 border-white/10" />
-                  <div className="absolute inset-2 rounded-full bg-black" />
-                  <span className="absolute bottom-1 left-1/2 -translate-x-1/2 text-[0.6rem] font-medium text-white/50 uppercase tracking-widest">48 MP</span>
-                </div>
-                <div className="w-20 h-20 rounded-full bg-black border-4 border-white/20 relative overflow-hidden mt-4">
-                  <div className="absolute inset-0 bg-white/3" />
-                  <div className="absolute inset-1 rounded-full border border-white/10" />
-                  <div className="absolute inset-2 rounded-full bg-black" />
-                  <span className="absolute bottom-1 left-1/2 -translate-x-1/2 text-[0.6rem] font-medium text-white/50 uppercase tracking-widest">12 MP</span>
-                </div>
-              </div>
+            <div ref={cameraModuleRef} className="relative w-full max-w-md h-[500px] flex items-center justify-center z-10">
+              <Image
+                src="/images/cameras-closeup.webp"
+                alt="Close-up do módulo de câmeras do iPhone Duo com lentes 48 MP e 12 MP"
+                width={1200}
+                height={1200}
+                loading="lazy"
+                className="w-full h-full object-contain z-10"
+                style={{ objectFit: 'contain' }}
+              />
             </div>
             {/* Faixa de luz refletindo (parallax sutil via CSS) */}
             <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent opacity-30 animate-[sweep_4s_infinite] pointer-events-none" />
