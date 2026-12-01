@@ -63,7 +63,7 @@ export default function CTA({ className }: { className?: string }) {
           data-reveal
           className="mx-auto mt-7 max-w-xl text-[clamp(1.05rem,1.5vw,1.3rem)] leading-relaxed text-gray-600"
         >
-          O primeiro iPhone dobrável. Disponível em quatro acabamentos de titânio.
+          O primeiro iPhone dobrável. Disponível em três acabamentos.
           Pré-encomende com entrega no dia do lançamento.
         </p>
 

@@ -8,8 +8,9 @@ import { gsap, adjustedDuration, prefersReducedMotion } from '@/lib/animations';
 /**
  * Colors
  * - Troca interativa de acabamento.
- * - Como temos a foto real do aparelho em titânio laranja, os outros acabamentos
- *   são simulados com filtros CSS (saturação/matiz/brilho) — a troca é real e visível.
+ * - Temos a foto real do aparelho no Laranja Cósmico; Prata e Azul Profundo são
+ *   simulados com filtros CSS (matiz/saturação/brilho) — a troca é real e visível.
+ * - Ordem e cores seguem a linha real do iPhone 17 Pro Max.
  * - Abaixo, a foto real da linha completa (três aparelhos) fecha a seção.
  */
 interface ColorOption {
@@ -21,10 +22,27 @@ interface ColorOption {
 }
 
 const COLORS: ColorOption[] = [
-  { id: 'laranja', name: 'Laranja Titânio', swatch: '#c97a4a', filter: 'none' },
-  { id: 'natural', name: 'Titânio Natural', swatch: '#c7c7cc', filter: 'saturate(0.15) brightness(1.05)' },
-  { id: 'azul', name: 'Azul Titânio', swatch: '#3a6ea5', filter: 'hue-rotate(175deg) saturate(1.1) brightness(1.02)' },
-  { id: 'preto', name: 'Preto Titânio', swatch: '#2c2c2e', filter: 'saturate(0) brightness(0.5) contrast(1.1)' },
+  {
+    id: 'prata',
+    name: 'Prata',
+    swatch: '#dcdcdf',
+    // Laranja → cinza neutro e claro, como alumínio/titanio prata.
+    filter: 'grayscale(1) brightness(1.3) contrast(1.02)',
+  },
+  {
+    id: 'laranja',
+    name: 'Laranja Cósmico',
+    swatch: '#f97316',
+    // É a cor real da foto; só realça a saturação para o laranja "cósmico".
+    filter: 'saturate(1.2) brightness(1.02)',
+  },
+  {
+    id: 'azul',
+    name: 'Azul Profundo',
+    swatch: '#3a4a66',
+    // Laranja → azul-marinho escuro e dessaturado.
+    filter: 'hue-rotate(200deg) saturate(0.7) brightness(0.5) contrast(1.12)',
+  },
 ];
 
 export default function Colors({ className }: { className?: string }) {
@@ -96,12 +114,12 @@ export default function Colors({ className }: { className?: string }) {
             Acabamentos
           </span>
           <h2 className="font-display text-[clamp(2.3rem,6vw,4.5rem)] font-medium leading-[1.04] tracking-tighter text-white">
-            Quatro acabamentos.
+            Três acabamentos.
             <br />
             <span className="text-soft">Um só desejo.</span>
           </h2>
           <p className="mx-auto mt-6 max-w-xl text-[clamp(1rem,1.4vw,1.2rem)] leading-relaxed text-soft">
-            Escolha o titânio que combina com você. Cada acabamento é usinado com
+            Escolha a cor que combina com você. Cada acabamento é usinado com
             precisão e escovado à mão.
           </p>
         </div>
@@ -182,7 +200,7 @@ export default function Colors({ className }: { className?: string }) {
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-6 md:p-8">
               <p className="text-sm font-medium text-white md:text-base">A linha Duo.</p>
               <p className="text-xs uppercase tracking-[0.14em] text-white/50">
-                Titânio escovado em cada detalhe
+                Acabamento escovado em cada detalhe
               </p>
             </div>
           </div>
