@@ -1,199 +1,165 @@
-'use client';
+"use client";
 
-import { useEffect, useRef } from 'react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { adjustedDuration, prefersReducedMotion } from '@/lib/animations';
+import Image from "next/image";
+import { useRef } from "react";
+import { useGSAP } from "@gsap/react";
+import { gsap, prefersReducedMotion } from "@/lib/animations";
 
 /**
  * ScrollPin
- * - Seção pinada onde o iPhone Duo abre e fecha conforme a rolagem (scrub).
- * - À medida que o usuário rola, o aparelho vai se abrindo (dobradiça se separando)
- *   até ficar completamente aberto no formato tablet.
- * - Segue motion-design: scrub true, ease none, animação vinculada ao scroll.
+ * - Seção pinada em que o iPhone Duo "se desdobra" conforme a rolagem.
+ * - Usa a foto real da tela interna dividida em duas metades (clip-path) e
+ *   aplica uma rotação 3D em cada metade, criando a sensação de abrir como um livro.
+ * - O movimento é 100% controlado pelo scroll (scrub), sem autoplay.
  */
-interface ScrollPinProps {
-  className?: string;
-}
+export default function ScrollPin({ className }: { className?: string }) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const leftRef = useRef<HTMLDivElement>(null);
+  const rightRef = useRef<HTMLDivElement>(null);
+  const seamRef = useRef<HTMLDivElement>(null);
+  const textRef = useRef<HTMLDivElement>(null);
 
-export default function ScrollPin({ className }: ScrollPinProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const phoneRef = useRef<HTMLDivElement>(null);
-  const leftScreenRef = useRef<HTMLDivElement>(null);
-  const rightScreenRef = useRef<HTMLDivElement>(null);
-  const hingeRef = useRef<HTMLDivElement>(null);
+  useGSAP(
+    () => {
+      if (prefersReducedMotion()) {
+        gsap.set([leftRef.current, rightRef.current], { rotateY: 0 });
+        gsap.set(seamRef.current, { opacity: 0 });
+        gsap.set(textRef.current, { autoAlpha: 1, y: 0 });
+        return;
+      }
 
-  useEffect(() => {
-    if (prefersReducedMotion()) {
-      gsap.set([leftScreenRef.current, rightScreenRef.current, hingeRef.current], {
-        clearProps: 'all',
-        autoAlpha: 1,
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top top",
+          end: "+=180%",
+          pin: true,
+          scrub: 1,
+          anticipatePin: 1,
+        },
       });
-      return;
-    }
 
-    // Estado inicial: aparelho fechado (telas sobrepostas)
-    gsap.set(leftScreenRef.current, {
-      x: 0,
-      scaleX: 1,
-      autoAlpha: 1,
-      transformOrigin: 'center center',
-      zIndex: 2,
-    });
-    gsap.set(rightScreenRef.current, {
-      x: 0,
-      scaleX: 1,
-      autoAlpha: 1,
-      transformOrigin: 'center center',
-      zIndex: 1,
-    });
-    gsap.set(hingeRef.current, { autoAlpha: 1, scale: 1 });
+      // Metade esquerda (fechada): iPhone Duo dobrado
+      tl.from(leftRef.current, {
+        rotateY: 52,
+        ease: "none",
+        duration: 1,
+      }, 0);
 
-    // Timeline controlada pelo scroll (scrub)
-    const tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: containerRef.current,
-        start: 'top top',
-        end: '+=200%', // 2x a altura da viewport para dar tempo de abrir
-        pin: true, // trava a seção enquanto anima
-        scrub: 1, // vinculado 1:1 ao scroll
-        anticipatePin: 1,
-        markers: process.env.NODE_ENV === 'development',
-      },
-    });
+      // Metade direita (aberto): tela interna em modo tablet
+      tl.from(rightRef.current, {
+        rotateY: -52,
+        ease: "none",
+        duration: 1,
+      }, 0);
 
-    // 1. Abre a esquerda (desloca para esquerda)
-    tl.to(
-      leftScreenRef.current,
-      {
-        x: '-50%',
-        scaleX: 0.98,
-        duration: adjustedDuration(1),
-        ease: 'none',
-      },
-      0
-    );
+      // Linha de luz da dobradiça central desaparecendo
+      tl.to(seamRef.current, {
+        opacity: 0,
+        ease: "none",
+        duration: 0.45,
+      }, 0.55);
 
-    // 2. Abre a direita (desloca para direita)
-    tl.to(
-      rightScreenRef.current,
-      {
-        x: '50%',
-        scaleX: 0.98,
-        duration: adjustedDuration(1),
-        ease: 'none',
-      },
-      0
-    );
-
-    // 3. A dobradiça se estreita ligeiramente no meio da abertura
-    tl.to(
-      hingeRef.current,
-      {
-        scaleX: 0.4,
-        opacity: 0.4,
-        duration: adjustedDuration(0.5),
-        ease: 'none',
-      },
-      0.2
-    );
-
-    // 4. Quando totalmente aberto, conteúdo da tela interna aparece (fade)
-    tl.to(
-      '[data-inner-screen]',
-      {
-        autoAlpha: 1,
-        y: 0,
-        duration: adjustedDuration(0.8),
-        ease: 'power2.out',
-      },
-      0.6
-    );
-
-    return () => {
-      tl.kill();
-      ScrollTrigger.getAll().forEach((t) => t.kill());
-    };
-  }, []);
+      // Texto ganha foco no fim da abertura (mantém contraste AA)
+      tl.from(textRef.current, {
+        autoAlpha: 0.85,
+        y: 18,
+        ease: "power2.out",
+        duration: 0.4,
+      }, 0.6);
+    },
+    { scope: sectionRef }
+  );
 
   return (
     <section
-      ref={containerRef}
-      className={[
-        'relative w-full min-h-[100vh] bg-black overflow-hidden',
-        className,
-      ].join(' ')}
-      aria-label="iPhone Duo abrindo conforme você rola"
+      ref={sectionRef}
+      className={['relative w-full overflow-hidden bg-black', className].filter(Boolean).join(' ')}
+      aria-label="iPhone Duo se desdobrando conforme você rola"
     >
-      {/* Faixa de luz superior/inferior para efeito de cinema */}
-      <div className="absolute inset-x-0 top-0 h-[6vh] bg-black z-20" />
-      <div className="absolute inset-x-0 bottom-0 h-[6vh] bg-black z-20" />
+      <p className="sr-only">
+        O iPhone Duo aberto, com a tela interna no formato de tablet, se desdobra e volta a fechar conforme a rolagem.
+      </p>
 
-      {/* Texto introdutório */}
-      <div className="absolute inset-0 flex flex-col items-center justify-center text-center z-10 px-6 pointer-events-none">
-        <h2 className="text-[clamp(2rem,6vw,4rem)] font-display font-medium tracking-tighter text-white mb-4">
-          Dois mundos.<br />
-          <span className="text-soft">Um só iPhone.</span>
-        </h2>
-        <p className="text-[clamp(1rem,1.5vw,1.25rem)] text-soft max-w-md">
-          Desdobra o iPhone Duo e transforma o bolso em um iPad. A trava de titânio
-          abre com um movimento fluido, como um livro de capa dura.
-        </p>
-      </div>
+      <div className="flex min-h-screen flex-col items-center justify-center px-6 py-24">
+        {/* Texto */}
+        <div ref={textRef} className="mb-16 max-w-2xl text-center md:mb-24">
+          <span className="mb-4 block text-xs font-medium uppercase tracking-[0.2em] text-apple-link">
+            Dobra de precisão
+          </span>
+          <h2 className="font-display text-[clamp(2rem,5.5vw,4rem)] font-medium leading-[1.05] tracking-tighter text-white">
+            Dois mundos.<br />
+            <span className="text-soft">Um só iPhone.</span>
+          </h2>
+          <p className="mx-auto mt-5 max-w-md text-[clamp(1rem,1.4vw,1.15rem)] leading-relaxed text-soft">
+            Desdobre o iPhone Duo e transforme o bolso em um iPad. A dobradiça de titânio abre com um movimento fluido, como um livro de capa dura.
+          </p>
+        </div>
 
-      {/* Dispositivo central */}
-      <div
-        ref={phoneRef}
-        className="relative w-full max-w-[700px] h-[90vh] flex items-center justify-center z-0 mx-auto"
-        role="img"
-        aria-label="iPhone Duo fechado e aberto"
-        aria-busy="true"
-      >
-        {/* Estrutura externa / chassi de titânio */}
-        <div className="relative w-full h-full rounded-[3rem] bg-white/3 backdrop-blur-sm border border-white/10 shadow-premium overflow-hidden">
-          {/* Linha da dobradiça (vertical, central) */}
+        {/* Palco 3D: a mesma foto real do aparelho aberto, partida ao meio na dobra */}
+        <div
+          className="relative mx-auto aspect-square w-full max-w-[94vw] sm:aspect-[11/10] sm:max-w-[560px]"
+          style={{ perspective: '2600px' }}
+        >
+          {/* Brilho difuso atrás do produto */}
           <div
-            ref={hingeRef}
-            className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-[1px] bg-white/20 z-20"
+            className="pointer-events-none absolute -inset-12 rounded-[3rem] bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.12),transparent_65%)]"
+            aria-hidden="true"
           />
 
-          {/* Tela esquerda */}
           <div
-            ref={leftScreenRef}
-            className="absolute inset-0 bg-black flex items-center justify-center z-10 transition-transform duration-700 ease-in-out"
-            data-screen="left"
+            ref={leftRef}
+            className="absolute inset-0 will-change-transform"
+            style={{
+              transformOrigin: "right center",
+              transformStyle: "preserve-3d",
+              backfaceVisibility: "hidden",
+            }}
           >
-            <div className="text-center px-6">
-              <span className="text-3xl font-medium tracking-tight text-white">Mensagens</span>
-              <p className="mt-2 text-sm text-gray-400">Seus contatos, suas conversas.</p>
+            <div className="absolute inset-0 overflow-hidden" style={{ clipPath: "inset(0 50% 0 0)" }}>
+              <Image
+                src="/images/scrollpin-device.webp"
+                alt=""
+                fill
+                sizes="(max-width: 640px) 94vw, 560px"
+                className="object-cover object-center"
+              />
             </div>
           </div>
 
-          {/* Tela direita */}
           <div
-            ref={rightScreenRef}
-            className="absolute inset-0 bg-black flex items-center justify-center z-10 transition-transform duration-700 ease-in-out"
-            data-screen="right"
+            ref={rightRef}
+            className="absolute inset-0 will-change-transform"
+            style={{
+              transformOrigin: "left center",
+              transformStyle: "preserve-3d",
+              backfaceVisibility: "hidden",
+            }}
           >
-            <div className="text-center px-6">
-              <span className="text-3xl font-medium tracking-tight text-white">Fotos</span>
-              <p className="mt-2 text-sm text-gray-400">Sua biblioteca, em tela cheia.</p>
+            <div className="absolute inset-0 overflow-hidden" style={{ clipPath: "inset(0 0 0 50%)" }}>
+              <Image
+                src="/images/scrollpin-device.webp"
+                alt=""
+                fill
+                sizes="(max-width: 640px) 94vw, 560px"
+                className="object-cover object-center"
+              />
             </div>
           </div>
 
-          {/* Sobreposição que revela a tela interna quando aberto */}
+          {/* Linha de luz da dobradiça central desaparecendo */}
           <div
-            ref={leftScreenRef}
-            className="absolute inset-0 bg-gradient-to-r from-black via-black to-transparent z-20 pointer-events-none opacity-100"
-            data-inner-screen
+            ref={seamRef}
+            className="pointer-events-none absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-gradient-to-b from-transparent via-white/60 to-transparent"
+            aria-hidden="true"
+          />
+
+          {/* Reflexo suave sobre a tela */}
+          <div
+            className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-white/5 to-white/10"
+            aria-hidden="true"
           />
         </div>
-      </div>
-
-      {/* Guia visual de scroll */}
-      <div className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 z-30 opacity-70">
-        <span className="text-xs text-soft tracking-widest uppercase">continue rolando</span>
-        <div className="w-0.5 h-12 bg-gradient-to-b from-white to-transparent" />
       </div>
     </section>
   );

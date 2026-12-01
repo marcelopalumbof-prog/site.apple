@@ -1,96 +1,76 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { adjustedDuration, prefersReducedMotion } from '@/lib/animations';
+import { useRef } from 'react';
+import { useGSAP } from '@gsap/react';
+import { gsap, adjustedDuration, prefersReducedMotion } from '@/lib/animations';
 
 /**
  * WordReveal
- * - Revela texto palavra por palavra ao entrar no viewport.
- * - Divide automaticamente o conteúdo do elemento em spans.
- * - Usa ScrollTrigger (não Lenis direto, pois ScrollTrigger lida com a sincronia).
- * - Respeita prefers-reduced-motion (mostra tudo de uma vez).
+ * - Revela o texto palavra por palavra com um leve "subir" (clip + translate).
+ * - Recebe `text` como string (não usa children com JSX para preservar o layout).
+ * - Acessível: o texto real permanece no DOM e é lido normalmente por leitores de tela.
+ * - Respeita `prefers-reduced-motion`.
  */
 interface WordRevealProps {
-  children: React.ReactNode;
+  text: string;
   className?: string;
-  delay?: number; // stagger entre palavras (ms)
-  once?: boolean; // anima apenas uma vez
+  as?: 'h1' | 'h2' | 'h3';
+  /** Intervalo entre palavras (segundos). */
+  stagger?: number;
+  /** Atraso inicial (segundos). */
+  delay?: number;
 }
 
 export default function WordReveal({
-  children,
+  text,
   className,
-  delay = 0.03,
-  once = true,
+  as = 'h2',
+  stagger = 0.06,
+  delay = 0,
 }: WordRevealProps) {
-  const ref = useRef<HTMLHeadingElement | null>(null);
+  const ref = useRef<HTMLHeadingElement>(null);
+  const Tag = as;
 
-  useEffect(() => {
-    if (!ref.current) return;
-    if (prefersReducedMotion()) {
-      // Em movimento reduzido, mostra todo o texto instantaneamente
-      gsap.set(ref.current, { autoAlpha: 1, clearProps: 'all' });
-      return;
-    }
+  useGSAP(
+    () => {
+      const words = ref.current?.querySelectorAll<HTMLElement>('[data-word]');
+      if (!words || words.length === 0) return;
 
-    // Divide o texto em palavras e caracteres para animação palavra por palavra
-    const text = ref.current.textContent || '';
-    const words = text.trim().split(/\s+/);
+      if (prefersReducedMotion()) {
+        gsap.set(words, { opacity: 1, yPercent: 0 });
+        return;
+      }
 
-    // Limpa o conteúdo e envolve cada palavra em span
-    ref.current.innerHTML = words
-      .map(
-        (word) =>
-          `<span class="inline-block opacity-0 transform translate-y-4" style="display:inline-block">${word.split('').map((char) => `<span>${char}</span>`).join('')}</span>`
-      )
-      .join(' ');
-
-    const wordSpins = ref.current.querySelectorAll('span > span');
-    const wordBlocks = ref.current.querySelectorAll(':scope > span');
-
-    gsap.set(wordBlocks, { display: 'inline-block' });
-
-    gsap.to(wordBlocks, {
-      duration: adjustedDuration(0.6),
-      opacity: 1,
-      y: 0,
-      ease: 'power2.out',
-      stagger: delay,
-      scrollTrigger: {
-        trigger: ref.current,
-        start: 'top 85%',
-        end: 'bottom 60%',
-        scrub: false,
-        toggleActions: once ? 'play none none none' : 'play reverse play reverse',
-        once,
-      },
-    });
-
-    // Anima os caracteres dentro de cada palavra (efeito de digitação suave)
-    gsap.to(wordSpins, {
-      duration: adjustedDuration(0.4),
-      opacity: 1,
-      y: 0,
-      stagger: { amount: 0.05, from: 'start' },
-      ease: 'power2.out',
-      scrollTrigger: {
-        trigger: ref.current,
-        start: 'top 85%',
-        toggleActions: once ? 'play none none none' : 'play reverse play reverse',
-        once,
-      },
-    });
-
-    return () => {
-      ScrollTrigger.getAll().forEach((t) => t.kill());
-    };
-  }, [delay, once]);
+      gsap.from(words, {
+        opacity: 0,
+        yPercent: 115,
+        duration: adjustedDuration(0.7),
+        ease: 'power3.out',
+        stagger,
+        delay,
+        scrollTrigger: {
+          trigger: ref.current,
+          start: 'top 88%',
+          once: true,
+        },
+      });
+    },
+    { scope: ref }
+  );
 
   return (
-    <h2 ref={ref} className={className}>
-      {children}
-    </h2>
+    <Tag ref={ref} className={className}>
+      {text.split(' ').map((word, index) => (
+        <span
+          key={`${word}-${index}`}
+          className="inline-block overflow-hidden align-bottom pb-[0.08em]"
+        >
+          <span data-word className="inline-block will-change-transform">
+            {word}
+            {index < text.split(' ').length - 1 ? '\u00A0' : ''}
+          </span>
+        </span>
+      ))}
+    </Tag>
   );
 }

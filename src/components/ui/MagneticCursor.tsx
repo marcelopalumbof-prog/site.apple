@@ -1,134 +1,102 @@
 'use client';
 
-import { useEffect, useRef, useCallback } from 'react';
-import { gsap } from 'gsap';
-import { adjustedDuration, prefersReducedMotion } from '@/lib/animations';
+import { useEffect } from 'react';
+import { prefersReducedMotion } from '@/lib/animations';
 
 /**
  * MagneticCursor
- * - Cursor customizado que segue o mouse com leve atraso.
- * - Expande ao passar sobre elementos [data-magnet].
- * - Sem uso de useState para evitar re-renders por movimento do mouse.
- * - Desativado em touch devices e prefers-reduced-motion.
+ * - Cursor customizado com um ponto que segue o mouse instantaneamente
+ *   e um anel que "persegue" com suavização (efeito magnético).
+ * - Expande quando o ponteiro passa sobre qualquer elemento com `data-magnet`.
+ * - Usa delegação de eventos (pointerover/out), então funciona com elementos
+ *   montados depois e não precisa de listeners por item.
+ * - Nunca usa useState: zero re-renders do React durante o movimento.
+ * - Desativado em telas touch e quando `prefers-reduced-motion` está ativo.
  */
 export default function MagneticCursor() {
-  const cursorRef = useRef<HTMLDivElement | null>(null);
-  const ringRef = useRef<HTMLDivElement | null>(null);
-  const posRef = useRef({ x: 0, y: 0 });
-  const mouseRef = useRef({ x: 0, y: 0 });
-  const rafRef = useRef<number | null>(null);
-  const isActiveRef = useRef(false);
-
-  const updateCursor = useCallback(() => {
-    const cursor = cursorRef.current;
-    const ring = ringRef.current;
-    if (!cursor || !ring) return;
-
-    const dx = mouseRef.current.x - posRef.current.x;
-    const dy = mouseRef.current.y - posRef.current.y;
-
-    posRef.current.x += dx * 0.15;
-    posRef.current.y += dy * 0.15;
-
-    const transform = `translate(${posRef.current.x}px, ${posRef.current.y}px) translate3d(0,0,0)`;
-    cursor.style.transform = transform;
-    ring.style.transform = transform;
-
-    rafRef.current = requestAnimationFrame(updateCursor);
-  }, []);
-
   useEffect(() => {
-    if (prefersReducedMotion() || window.matchMedia('(pointer: coarse)').matches) {
-      return;
-    }
+    const isFinePointer = window.matchMedia('(pointer: fine)').matches;
+    if (!isFinePointer || prefersReducedMotion()) return;
 
-    const cursor = document.createElement('div');
+    const dot = document.createElement('div');
     const ring = document.createElement('div');
-
-    Object.assign(cursor.style, {
-      position: 'fixed',
-      width: '10px',
-      height: '10px',
-      borderRadius: '50%',
-      backgroundColor: '#fff',
-      pointerEvents: 'none',
-      zIndex: '999999',
-      transform: 'translate(-50%, -50%) translate3d(0,0,0)',
-      willChange: 'transform',
-      transition: 'transform 0.1s ease-out',
-    });
-
-    Object.assign(ring.style, {
-      position: 'fixed',
-      width: '40px',
-      height: '40px',
-      border: '1px solid rgba(255,255,255,0.4)',
-      borderRadius: '50%',
-      pointerEvents: 'none',
-      zIndex: '999998',
-      transform: 'translate(-50%, -50%) translate3d(0,0,0)',
-      willChange: 'transform',
-      transition:
-        'width 0.3s cubic-bezier(0.2,0,0,1), height 0.3s cubic-bezier(0.2,0,0,1), border-color 0.3s ease',
-      mixBlendMode: 'difference',
-    });
-
-    document.body.style.cursor = 'none';
-    document.body.appendChild(cursor);
+    dot.className = 'mc-dot';
+    ring.className = 'mc-ring';
+    dot.setAttribute('aria-hidden', 'true');
+    ring.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(dot);
     document.body.appendChild(ring);
+    document.documentElement.classList.add('has-custom-cursor');
 
-    cursorRef.current = cursor;
-    ringRef.current = ring;
+    const mouse = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    const ringPos = { x: mouse.x, y: mouse.y };
+    let rafId = 0;
+    let visible = false;
 
-    const onMouseMove = (e: MouseEvent) => {
-      mouseRef.current.x = e.clientX;
-      mouseRef.current.y = e.clientY;
+    const show = () => {
+      dot.style.opacity = '1';
+      ring.style.opacity = '1';
+    };
+    const hide = () => {
+      dot.style.opacity = '0';
+      ring.style.opacity = '0';
+      visible = false;
     };
 
-    const onMouseEnter = () => {
-      isActiveRef.current = true;
-      gsap.to(ring, {
-        duration: adjustedDuration(0.3),
-        width: 60,
-        height: 60,
-        borderColor: '#0071e3',
-        ease: 'power2.out',
-      });
+    const onPointerMove = (e: PointerEvent) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+
+      if (!visible) {
+        visible = true;
+        ringPos.x = mouse.x;
+        ringPos.y = mouse.y;
+        show();
+      }
+
+      // O ponto é instantâneo (sem lag).
+      dot.style.transform = `translate3d(${mouse.x}px, ${mouse.y}px, 0) translate(-50%, -50%)`;
     };
 
-    const onMouseLeave = () => {
-      isActiveRef.current = false;
-      gsap.to(ring, {
-        duration: adjustedDuration(0.3),
-        width: 40,
-        height: 40,
-        borderColor: 'rgba(255,255,255,0.4)',
-        ease: 'power2.out',
-      });
+    // O anel persegue o ponto com interpolação — cria o atraso "premium".
+    const render = () => {
+      ringPos.x += (mouse.x - ringPos.x) * 0.2;
+      ringPos.y += (mouse.y - ringPos.y) * 0.2;
+      ring.style.transform = `translate3d(${ringPos.x}px, ${ringPos.y}px, 0) translate(-50%, -50%)`;
+      rafId = requestAnimationFrame(render);
     };
+    rafId = requestAnimationFrame(render);
 
-    document.addEventListener('mousemove', onMouseMove, { passive: true });
-    document.addEventListener('mouseenter', onMouseEnter, true);
-    document.addEventListener('mouseleave', onMouseLeave, true);
+    const onPointerOver = (e: PointerEvent) => {
+      const target = e.target as Element | null;
+      if (target?.closest?.('[data-magnet]')) ring.classList.add('is-active');
+    };
+    const onPointerOut = (e: PointerEvent) => {
+      const target = e.target as Element | null;
+      if (target?.closest?.('[data-magnet]')) ring.classList.remove('is-active');
+    };
+    const onPointerDown = () => ring.classList.add('is-down');
+    const onPointerUp = () => ring.classList.remove('is-down');
 
-    document.querySelectorAll('[data-magnet]').forEach((el) => {
-      el.addEventListener('mouseenter', onMouseEnter);
-      el.addEventListener('mouseleave', onMouseLeave);
-    });
-
-    if (!rafRef.current) rafRef.current = requestAnimationFrame(updateCursor);
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    document.addEventListener('pointerover', onPointerOver, true);
+    document.addEventListener('pointerout', onPointerOut, true);
+    window.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointerup', onPointerUp);
+    document.addEventListener('pointerleave', hide);
+    document.addEventListener('pointerenter', show);
 
     return () => {
-      document.body.style.cursor = '';
-      document.removeEventListener('mousemove', onMouseMove);
-      document.removeEventListener('mouseenter', onMouseEnter, true);
-      document.removeEventListener('mouseleave', onMouseLeave, true);
-      document.querySelectorAll('[data-magnet]').forEach((el) => {
-        el.removeEventListener('mouseenter', onMouseEnter);
-        el.removeEventListener('mouseleave', onMouseLeave);
-      });
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
-      cursor.remove();
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('pointermove', onPointerMove);
+      document.removeEventListener('pointerover', onPointerOver, true);
+      document.removeEventListener('pointerout', onPointerOut, true);
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointerup', onPointerUp);
+      document.removeEventListener('pointerleave', hide);
+      document.removeEventListener('pointerenter', show);
+      document.documentElement.classList.remove('has-custom-cursor');
+      dot.remove();
       ring.remove();
     };
   }, []);

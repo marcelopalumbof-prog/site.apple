@@ -2,51 +2,55 @@
 
 import { useEffect } from 'react';
 import Lenis from 'lenis';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { gsap } from 'gsap';
-import { prefersReducedMotion } from '@/lib/animations';
+import { ScrollTrigger, prefersReducedMotion } from '@/lib/animations';
 
 /**
  * LenisProvider
- * - Instancia o Lenis (scroll suave 60fps) uma única vez no mount.
- * - Sincroniza com GSAP ScrollTrigger via requestAnimationFrame.
- * - Destrói corretamente no unmount para evitar memory leaks e travamentos.
- * - Respeita prefers-reduced-motion.
+ * - Instancia o scroll suave (Lenis) uma única vez.
+ * - Sincroniza o Lenis com o ScrollTrigger usando um único requestAnimationFrame.
+ * - Faz cleanup apenas do que criou (nunca derruba ScrollTriggers de outros componentes).
+ * - Respeita `prefers-reduced-motion` (nesse caso usa o scroll nativo).
  */
 export default function LenisProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
-    if (prefersReducedMotion()) {
-      return;
-    }
+    // Usuários que preferem movimento reduzido usam o scroll nativo do navegador.
+    if (prefersReducedMotion()) return;
 
     const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      lerp: 0.15,
+      lerp: 0.1, // suavização; valores menores = mais suave
       smoothWheel: true,
+      wheelMultiplier: 1,
+      touchMultiplier: 1.5,
       orientation: 'vertical',
       infinite: false,
+      anchors: true, // faz os links #âncora usarem o scroll suave
       respectReducedMotion: true,
     });
 
-    // Sincroniza Lenis com ScrollTrigger sem causar re-renders
-    let rafId: number;
-    function raf(time: number) {
+    // Um único loop de rAF conduz o Lenis e atualiza o ScrollTrigger.
+    let rafId = 0;
+    const raf = (time: number) => {
       lenis.raf(time);
-      ScrollTrigger.update();
       rafId = requestAnimationFrame(raf);
-    }
+    };
     rafId = requestAnimationFrame(raf);
 
-    lenis.on('scroll', () => {
-      ScrollTrigger.update();
-    });
+    // Sempre que o Lenis rolar, o ScrollTrigger recalcula o progresso.
+    const onScroll = () => ScrollTrigger.update();
+    lenis.on('scroll', onScroll);
+
+    // Recalcula os triggers depois que imagens/fontes terminam de carregar,
+    // evitando animações "desalinhadas" e saltos durante o scroll.
+    const refresh = () => ScrollTrigger.refresh();
+    window.addEventListener('load', refresh);
+    const refreshTimer = window.setTimeout(refresh, 400);
 
     return () => {
-      if (rafId) cancelAnimationFrame(rafId);
+      cancelAnimationFrame(rafId);
+      window.clearTimeout(refreshTimer);
+      window.removeEventListener('load', refresh);
+      lenis.off('scroll', onScroll);
       lenis.destroy();
-      ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
-      gsap.killTweensOf('*');
     };
   }, []);
 

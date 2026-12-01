@@ -1,126 +1,129 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useRef } from 'react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { adjustedDuration, prefersReducedMotion } from '@/lib/animations';
+import { useRef } from 'react';
+import { useGSAP } from '@gsap/react';
+import { gsap, adjustedDuration, prefersReducedMotion } from '@/lib/animations';
+import { Camera, Moon, Video } from 'lucide-react';
 
 /**
  * Cameras
- * - Zoom cinematográfico nas câmeras do iPhone Duo.
- * - À medida que rola, a câmera dá zoom e revela detalhes dos lentes.
- * - Parallax de luz refletindo nos elementos de câmera.
+ * - Zoom cinematográfico na foto real do módulo de câmeras.
+ * - Texto à esquerda, imagem à direita com leve escala vinculada ao scroll.
  */
-interface CamerasProps {
-  className?: string;
-}
+export default function Cameras({ className }: { className?: string }) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const copyRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const imageRef = useRef<HTMLImageElement>(null);
 
-export default function Cameras({ className }: CamerasProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const cameraModuleRef = useRef<HTMLDivElement>(null);
+  useGSAP(
+    () => {
+      if (prefersReducedMotion()) {
+        gsap.set([copyRef.current, frameRef.current], { autoAlpha: 1, y: 0, scale: 1 });
+        return;
+      }
 
-  useEffect(() => {
-    if (prefersReducedMotion()) {
-      gsap.set([containerRef.current, cameraModuleRef.current], {
-        autoAlpha: 1,
-        scale: 1,
-        y: 0,
-        clearProps: 'all',
+      gsap.from(copyRef.current, {
+        autoAlpha: 0,
+        y: 30,
+        duration: adjustedDuration(0.7),
+        ease: 'power2.out',
+        scrollTrigger: { trigger: copyRef.current, start: 'top 85%', once: true },
       });
-      return;
-    }
 
-    gsap.set(containerRef.current, { autoAlpha: 0, y: 40 });
+      gsap.from(frameRef.current, {
+        autoAlpha: 0,
+        y: 40,
+        scale: 0.97,
+        duration: adjustedDuration(0.9),
+        ease: 'power2.out',
+        scrollTrigger: { trigger: frameRef.current, start: 'top 85%', once: true },
+      });
 
-    gsap.to(containerRef.current, {
-      autoAlpha: 1,
-      y: 0,
-      duration: adjustedDuration(0.8),
-      ease: 'power2.out',
-      scrollTrigger: {
-        trigger: containerRef.current,
-        start: 'top 85%',
-        toggleActions: 'play none none reverse',
-        once: true,
-      },
-    });
-
-    // Zoom cinematográfico no módulo de câmeras (scrub)
-    gsap.to(cameraModuleRef.current, {
-      scale: 1.35,
-      ease: 'none',
-      scrollTrigger: {
-        trigger: containerRef.current,
-        start: 'top bottom',
-        end: 'bottom top',
-        scrub: 1,
-      },
-    });
-
-    return () => {
-      ScrollTrigger.getAll().forEach((t) => t.kill());
-    };
-  }, []);
+      // Zoom lento conforme a seção atravessa a viewport.
+      gsap.fromTo(
+        imageRef.current,
+        { scale: 1.02 },
+        {
+          scale: 1.16,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: frameRef.current,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 1,
+          },
+        }
+      );
+    },
+    { scope: sectionRef }
+  );
 
   return (
     <section
-      ref={containerRef}
-      className={[
-        'relative w-full bg-black overflow-hidden',
-        className,
-      ].join(' ')}
+      ref={sectionRef}
+      id="cameras"
+      className={['relative w-full overflow-hidden bg-black', className].filter(Boolean).join(' ')}
       aria-label="Sistema de câmeras do iPhone Duo"
     >
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_rgba(255,255,255,0.03)_0%,_transparent_70%)] pointer-events-none" />
-
-      <div className="relative max-w-6xl mx-auto px-6 py-24 md:py-36">
-        <div className="grid lg:grid-cols-2 gap-16 md:gap-24 items-center">
+      <div className="relative mx-auto max-w-7xl px-6 py-24 md:py-32">
+        <div className="grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
           {/* Texto */}
-          <div>
-            <span className="text-xs font-medium tracking-widest text-apple-blue uppercase mb-3 block">
+          <div ref={copyRef}>
+            <span className="mb-4 block text-xs font-medium uppercase tracking-[0.2em] text-apple-link">
               Câmeras Pro
             </span>
-            <h2 className="text-[clamp(2.5rem,7vw,5rem)] font-display font-medium tracking-tighter text-white mb-6">
-              Zoom cinematográfico.<br />
-              Dois ângulos, uma visão.
+            <h2 className="font-display text-[clamp(2.3rem,6vw,4.5rem)] font-medium leading-[1.04] tracking-tighter text-white">
+              Zoom cinematográfico.
+              <br />
+              <span className="text-soft">Dois ângulos, uma visão.</span>
             </h2>
-            <p className="text-[clamp(1.1rem,1.5vw,1.25rem)] text-soft max-w-lg leading-relaxed mb-10">
+            <p className="mt-6 max-w-lg text-[clamp(1rem,1.4vw,1.2rem)] leading-relaxed text-soft">
               O sistema de câmeras duplo do iPhone Duo captura cada detalhe em
               qualquer abertura. Do modo Noturno ao HDR inteligente, tudo com
               qualidade de cinema no seu bolso — ou na sua mesa.
             </p>
-            <ul className="space-y-4">
-              <li className="flex items-start gap-3">
-                <span className="mt-1 w-1.5 h-1.5 rounded-full bg-apple-blue" aria-hidden="true" />
-                <span className="text-soft">Câmera principal de 48 MP</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <span className="mt-1 w-1.5 h-1.5 rounded-full bg-apple-blue" aria-hidden="true" />
-                <span className="text-soft">Ultrawide de 12 MP com modo macro</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <span className="mt-1 w-1.5 h-1.5 rounded-full bg-apple-blue" aria-hidden="true" />
-                <span className="text-soft">Gravação em 4K Dolby Vision a 60 fps</span>
-              </li>
-            </ul>
+
+            <div className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {[
+                { icon: Camera, title: '48 MP', text: 'Câmera principal' },
+                { icon: Moon, title: 'Modo Noturno', text: 'Detalhes no escuro' },
+                { icon: Video, title: '4K 60 fps', text: 'Dolby Vision' },
+              ].map(({ icon: Icon, title, text }) => (
+                <div key={title} className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+                  <Icon className="mb-3 h-5 w-5 text-apple-link" aria-hidden="true" />
+                  <p className="text-base font-medium tracking-tight text-white">{title}</p>
+                  <p className="mt-0.5 text-xs uppercase tracking-[0.12em] text-white/60">{text}</p>
+                </div>
+              ))}
+            </div>
           </div>
 
-          {/* Módulo de câmeras com zoom */}
-          <div className="relative flex justify-center h-[500px]">
-            <div ref={cameraModuleRef} className="relative w-full max-w-md h-[500px] flex items-center justify-center z-10">
+          {/* Imagem com zoom */}
+          <div
+            ref={frameRef}
+            className="relative mx-auto w-full max-w-md overflow-hidden rounded-[2rem] border border-white/10 bg-gray-950 shadow-premium"
+          >
+            <div className="relative aspect-[3/4] overflow-hidden">
               <Image
+                ref={imageRef}
                 src="/images/cameras-closeup.webp"
-                alt="Close-up do módulo de câmeras do iPhone Duo com lentes 48 MP e 12 MP"
-                width={1200}
-                height={1200}
+                alt="Close-up do módulo de câmeras do iPhone Duo em titânio rosa"
+                width={848}
+                height={1264}
+                sizes="(max-width: 1024px) 90vw, 480px"
                 loading="lazy"
-                className="w-full h-full object-contain z-10"
-                style={{ objectFit: 'contain' }}
+                className="h-full w-full object-cover will-change-transform"
               />
             </div>
-            {/* Faixa de luz refletindo (parallax sutil via CSS) */}
-            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent opacity-30 animate-[sweep_4s_infinite] pointer-events-none" />
+            {/* Legenda sobre a imagem */}
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-6">
+              <p className="text-sm font-medium text-white">Sistema de câmera dupla</p>
+              <p className="text-xs uppercase tracking-[0.14em] text-white/50">
+                Grande angular + ultrawide
+              </p>
+            </div>
           </div>
         </div>
       </div>

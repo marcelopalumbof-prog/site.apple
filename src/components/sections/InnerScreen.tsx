@@ -1,148 +1,164 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useRef } from 'react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { adjustedDuration, prefersReducedMotion } from '@/lib/animations';
+import { useId, useRef } from 'react';
+import { useGSAP } from '@gsap/react';
+import { gsap, adjustedDuration, prefersReducedMotion } from '@/lib/animations';
+import { LayoutGrid, Maximize2, Gauge, Volume2 } from 'lucide-react';
 
 /**
  * InnerScreen
- * - Tela interna no formato tablet (iPhone Duo aberto).
- * - Apps iOS flutuando com parallax e stagger ao entrar no viewport.
- * - Transição suave entre seções.
+ * - Mostra a foto real do iPhone Duo aberto em formato tablet.
+ * - Um "dock" de apps em vidro fosco flutua sobre a base da imagem.
+ * - Abaixo, cards de recursos reforçam a mensagem de produtividade.
  */
-interface InnerScreenProps {
-  className?: string;
-}
 
-export default function InnerScreen({ className }: InnerScreenProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const appsRef = useRef<HTMLDivElement>(null);
+const APPS = [
+  { name: 'Mensagens', color: '#34c759' },
+  { name: 'Fotos', color: '#f5a623' },
+  { name: 'Safari', color: '#0a84ff' },
+  { name: 'Música', color: '#fa2d48' },
+  { name: 'Mapas', color: '#30b0c7' },
+  { name: 'Notas', color: '#ffd60a' },
+  { name: 'Calendário', color: '#ff3b30' },
+  { name: 'Ajustes', color: '#8e8e93' },
+];
 
-  const apps = [
-    { name: 'Mensagens', color: '#0071e3', icon: 'message-circle' },
-    { name: 'Fotos', color: '#34c759', icon: 'image' },
-    { name: 'Safari', color: '#0071e3', icon: 'compass' },
-    { name: 'Música', color: '#fa2d3d', icon: 'music' },
-    { name: 'Mapas', color: '#007aff', icon: 'map-pin' },
-    { name: 'Notas', color: '#ffcc00', icon: 'file-text' },
-    { name: 'Calendário', color: '#ea3d4d', icon: 'calendar' },
-    { name: 'Ajustes', color: '#8e8e93', icon: 'settings' },
-  ];
+const FEATURES = [
+  { icon: LayoutGrid, title: 'Apps lado a lado', text: 'Multitarefa real com duas janelas abertas ao mesmo tempo.' },
+  { icon: Maximize2, title: 'Tela de 7,9″', text: 'O espaço de um tablet, no formato que cabe no bolso.' },
+  { icon: Gauge, title: 'ProMotion 120 Hz', text: 'Rolagem e toque com fluidez absoluta em cada gesto.' },
+  { icon: Volume2, title: 'Áudio espacial', text: 'Som imersivo que acompanha você em qualquer posição.' },
+];
 
-  useEffect(() => {
-    if (prefersReducedMotion()) {
-      gsap.set(appsRef.current, { autoAlpha: 1, y: 0, clearProps: 'all' });
-      gsap.set(containerRef.current, { autoAlpha: 1, clearProps: 'all' });
-      return;
-    }
+export default function InnerScreen({ className }: { className?: string }) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const imageWrapRef = useRef<HTMLDivElement>(null);
+  const dockRef = useRef<HTMLDivElement>(null);
+  const headingRef = useRef<HTMLDivElement>(null);
 
-    gsap.set(containerRef.current, { autoAlpha: 0, y: 30 });
+  useGSAP(
+    () => {
+      if (prefersReducedMotion()) {
+        gsap.set([headingRef.current, imageWrapRef.current], { autoAlpha: 1, y: 0, scale: 1 });
+        return;
+      }
 
-    gsap.to(containerRef.current, {
-      autoAlpha: 1,
-      y: 0,
-      duration: adjustedDuration(0.8),
-      ease: 'power2.out',
-      scrollTrigger: {
-        trigger: containerRef.current,
-        start: 'top 85%',
-        toggleActions: 'play none none reverse',
-        once: true,
-      },
-    });
+      gsap.from(headingRef.current, {
+        autoAlpha: 0,
+        y: 30,
+        duration: adjustedDuration(0.7),
+        ease: 'power2.out',
+        scrollTrigger: { trigger: headingRef.current, start: 'top 88%', once: true },
+      });
 
-    // Apps aparecem com stagger (cascata micro)
-    gsap.set(appsRef.current ? appsRef.current.querySelectorAll('.app-tile') : [], {
-      autoAlpha: 0,
-      y: 40,
-      scale: 0.95,
-    });
+      gsap.from(imageWrapRef.current, {
+        autoAlpha: 0,
+        y: 50,
+        scale: 0.97,
+        duration: adjustedDuration(0.9),
+        ease: 'power2.out',
+        scrollTrigger: { trigger: imageWrapRef.current, start: 'top 88%', once: true },
+      });
 
-    gsap.to('.app-tile', {
-      autoAlpha: 1,
-      y: 0,
-      scale: 1,
-      duration: adjustedDuration(0.6),
-      ease: 'power2.out',
-      stagger: 0.08, // micro cascade <200ms total
-      scrollTrigger: {
-        trigger: containerRef.current,
-        start: 'top 80%',
-        toggleActions: 'play none none reverse',
-        once: true,
-      },
-    });
-
-    return () => {
-      ScrollTrigger.getAll().forEach((t) => t.kill());
-    };
-  }, []);
+      if (dockRef.current) {
+        gsap.from(dockRef.current.children, {
+          autoAlpha: 0,
+          y: 18,
+          duration: adjustedDuration(0.5),
+          ease: 'power2.out',
+          stagger: 0.05,
+          scrollTrigger: { trigger: imageWrapRef.current, start: 'top 75%', once: true },
+        });
+      }
+    },
+    { scope: sectionRef }
+  );
 
   return (
     <section
-      ref={containerRef}
-      className={[
-        'relative w-full bg-gray-950 overflow-hidden',
-        className,
-      ].join(' ')}
+      ref={sectionRef}
+      id="tela"
+      className={['relative w-full overflow-hidden bg-black', className].filter(Boolean).join(' ')}
       aria-label="Tela interna do iPhone Duo no formato tablet"
     >
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(0,113,227,0.08),_transparent_60%)] pointer-events-none" />
+      {/* Halo sutil */}
+      <div
+        className="pointer-events-none absolute inset-0"
+        aria-hidden="true"
+        style={{
+          background:
+            'radial-gradient(55% 45% at 50% 0%, rgba(0,113,227,0.14) 0%, transparent 65%)',
+        }}
+      />
 
-      <div className="relative max-w-7xl mx-auto px-6 py-24 md:py-32">
-        {/* Header da seção */}
-        <div className="text-center mb-20 md:mb-28">
-          <span className="text-xs font-medium tracking-widest text-apple-blue uppercase mb-3 block">
+      <div className="relative mx-auto max-w-7xl px-6 py-24 md:py-32">
+        {/* Cabeçalho */}
+        <div ref={headingRef} className="mx-auto mb-14 max-w-2xl text-center md:mb-20">
+          <span className="mb-4 block text-xs font-medium uppercase tracking-[0.2em] text-apple-link">
             iOS no formato tablet
           </span>
-          <h2 className="text-[clamp(2.5rem,7vw,5rem)] font-display font-medium tracking-tighter text-white mb-6">
-            Mais espaço para<br />
-            fazer mais.
+          <h2 className="font-display text-[clamp(2.3rem,6vw,4.5rem)] font-medium leading-[1.04] tracking-tighter text-white">
+            Mais espaço para
+            <br />
+            <span className="text-soft">fazer mais.</span>
           </h2>
-          <p className="text-[clamp(1.1rem,1.5vw,1.25rem)] text-soft max-w-xl mx-auto leading-relaxed">
-            A tela interna desdobra o iPhone em um canvas de proporções generosas.
-            Multitarefa, apps lado a lado e mais espaço para o que importa.
+          <p className="mx-auto mt-6 max-w-xl text-[clamp(1rem,1.4vw,1.2rem)] leading-relaxed text-soft">
+            A tela interna desdobra o iPhone em um canvas generoso. Multitarefa,
+            apps lado a lado e mais espaço para o que importa.
           </p>
         </div>
 
-        {/* Dispositivo aberto com apps */}
-        <div className="relative w-full max-w-5xl mx-auto aspect-[3/4] flex items-center justify-center">
+        {/* Imagem real + dock */}
+        <div
+          ref={imageWrapRef}
+          className="relative mx-auto max-w-5xl overflow-hidden rounded-[2rem] border border-white/10 shadow-premium"
+        >
           <Image
             src="/images/inner-screen-iphone-duo.webp"
-            alt="iPhone Duo aberto no formato tablet exibindo tela interna com paisagem de dunas"
-            width={1600}
-            height={1200}
-            loading="lazy"
-            className="w-full h-full object-contain z-10"
-            style={{ objectFit: 'contain' }}
+            alt="iPhone Duo aberto no formato tablet exibindo a tela interna com apps do iOS"
+            width={1376}
+            height={768}
+            sizes="(max-width: 1024px) 100vw, 1024px"
+            className="h-auto w-full object-cover"
           />
+          {/* Vinheta inferior para dar contraste ao dock */}
           <div
-            ref={appsRef}
-            className="absolute inset-0 flex items-center justify-center p-8 md:p-16 pointer-events-none z-20"
-          >
-            {/* Grade de apps com parallax */}
-            <div className="grid grid-cols-4 gap-6 md:gap-8 w-full h-full max-w-[600px]">
-              {apps.map((app) => (
-                <div
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black/70 to-transparent"
+            aria-hidden="true"
+          />
+
+          {/* Dock de apps */}
+          <div className="absolute inset-x-0 bottom-4 flex justify-center px-3 md:bottom-6">
+            <div
+              ref={dockRef}
+              className="flex items-center gap-2 rounded-2xl border border-white/15 bg-black/40 px-3 py-2.5 backdrop-blur-xl md:gap-3 md:px-4 md:py-3"
+            >
+              {APPS.map((app) => (
+                <span
                   key={app.name}
-                  className="app-tile relative w-full aspect-square rounded-2xl bg-white/5 backdrop-blur-sm border border-white/10 flex flex-col items-center justify-center p-4 transition-all duration-300 hover:bg-white/10 hover:border-white/30 hover:scale-105 hover:shadow-[0_0_40px_rgba(255,255,255,0.1)] group"
-                  data-magnet
+                  className="block rounded-[0.55rem] shadow-lg transition-transform duration-200 hover:-translate-y-0.5"
+                  title={app.name}
                 >
-                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-white/10 to-transparent flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-300" data-magnet>
-                    <AppIcon name={app.name} />
-                  </div>
-                  <span className="text-[0.8rem] font-medium text-white leading-tight text-center">
-                    {app.name}
-                  </span>
-                </div>
+                  <AppIcon name={app.name} color={app.color} />
+                </span>
               ))}
             </div>
           </div>
+        </div>
 
-          {/* Efeito de reflexo de luz passando */}
-          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent animate-[sweep_3s_infinite] pointer-events-none" />
+        {/* Recursos */}
+        <div className="mt-14 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {FEATURES.map(({ icon: Icon, title, text }) => (
+            <div
+              key={title}
+              className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 transition-colors duration-300 hover:border-white/20 hover:bg-white/[0.06]"
+            >
+              <Icon className="mb-4 h-5 w-5 text-apple-link" aria-hidden="true" />
+              <h3 className="mb-1.5 text-base font-medium tracking-tight text-white">{title}</h3>
+              <p className="text-sm leading-relaxed text-gray-400">{text}</p>
+            </div>
+          ))}
         </div>
       </div>
     </section>
@@ -151,106 +167,98 @@ export default function InnerScreen({ className }: InnerScreenProps) {
 
 /**
  * AppIcon
- * - Ícones realistas de app estilo iOS, desenhados em SVG.
- * - Substitui emojis por ícones vetoriais consistentes com o visual premium.
+ * - Ícones de app no estilo iOS, desenhados em SVG.
+ * - `useId` garante um gradiente único por ícone (evita todos herdarem a mesma cor).
  */
-function AppIcon({ name }: { name: string }) {
-  const colorMap: Record<string, string> = {
-    Mensagens: '#22c55e',
-    Fotos: '#fbbf24',
-    Safari: '#2563eb',
-    Música: '#ef4444',
-    Mapas: '#0ea5e9',
-    Notas: '#eab308',
-    Calendário: '#ef4444',
-    Ajustes: '#6b7280',
-  };
-
-  const iconColor = colorMap[name] || '#9ca3af';
+function AppIcon({ name, color }: { name: string; color: string }) {
+  const rawId = useId();
+  const gradientId = `app-grad-${rawId.replace(/:/g, '')}`;
 
   return (
     <svg
-      width="32"
-      height="32"
+      width="30"
+      height="30"
       viewBox="0 0 32 32"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
-      role="img"
-      aria-label={name}
+      focusable="false"
     >
-      {/* Background do ícone */}
-      <rect width="32" height="32" rx="8" fill="url(#app-icon-gradient)" />
       <defs>
-        <linearGradient id="app-icon-gradient" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={iconColor} stopOpacity="0.9" />
-          <stop offset="100%" stopColor={iconColor} stopOpacity="0.7" />
+        <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={color} />
+          <stop offset="100%" stopColor={color} stopOpacity="0.72" />
         </linearGradient>
       </defs>
+      <rect width="32" height="32" rx="8" fill={`url(#${gradientId})`} />
 
-      {/* Ícones específicos */}
       {name === 'Mensagens' && (
-        <>
-          <path
-            d="M10 10 Q16 10 22 16 Q16 22 10 22 Q4 22 4 16 Q10 10 10 10 Z"
-            fill="white"
-            stroke="white"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <path d="M8 16 L24 16 M16 10 L16 22" stroke="white" strokeWidth="2" strokeLinecap="round" opacity="0.6" />
-        </>
+        <path
+          d="M16 8c-4.7 0-8.5 3.2-8.5 7.2 0 2.2 1.2 4.2 3.1 5.5-.2 1.3-.8 2.5-1.8 3.4 1.9-.2 3.5-.9 4.8-2 .8.2 1.6.3 2.4.3 4.7 0 8.5-3.2 8.5-7.2S20.7 8 16 8Z"
+          fill="white"
+        />
       )}
+
       {name === 'Fotos' && (
-        <>
-          <rect x="6" y="6" width="20" height="20" rx="4" fill="white" />
-          <circle cx="16" cy="16" r="5" fill={iconColor} />
-          <circle cx="16" cy="16" r="2" fill="white" />
-          <path d="M11 11 Q16 6 21 11" stroke="white" strokeWidth="2" strokeLinecap="round" opacity="0.5" />
-        </>
+        <g fill="white">
+          <ellipse cx="16" cy="10.5" rx="3.2" ry="5" />
+          <ellipse cx="16" cy="21.5" rx="3.2" ry="5" />
+          <ellipse cx="10.5" cy="16" rx="5" ry="3.2" />
+          <ellipse cx="21.5" cy="16" rx="5" ry="3.2" />
+          <circle cx="16" cy="16" r="2.4" fill={color} />
+        </g>
       )}
+
       {name === 'Safari' && (
-        <>
-          <path d="M8 24 L24 24 L16 8 Z" fill="white" />
-          <circle cx="16" cy="16" r="3" fill={iconColor} />
-          <path d="M16 13 Q16 13 19 16 Q16 19 16 13" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" opacity="0.7" />
-        </>
+        <g>
+          <circle cx="16" cy="16" r="8.5" stroke="white" strokeWidth="1.6" />
+          <path d="M20.5 11.5 17 17l-5.5 3.5L15 15l5.5-3.5Z" fill="white" />
+        </g>
       )}
+
       {name === 'Música' && (
-        <>
-          <path d="M10 26 L10 10 Q10 4 16 4 Q22 4 22 10 L22 26" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" />
-          <path d="M16 16 L16 26 M12 20 Q16 16 20 20" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" opacity="0.8" />
-          <circle cx="16" cy="20" r="2" fill="white" />
-        </>
+        <g fill="white">
+          <path d="M21 8.5v10.2a3 3 0 1 1-2-2.8V11l-6 1.4v8.3a3 3 0 1 1-2-2.8V10.2l10-2.3v.6Z" />
+        </g>
       )}
+
       {name === 'Mapas' && (
-        <>
-          <path d="M10 10 Q16 4 22 10 Q22 16 16 22 Q10 16 10 10 Z" fill="white" />
-          <path d="M14 14 L18 18 M16 14 Q16 14 18 16 Q16 18 14 14" stroke="white" strokeWidth="2" strokeLinecap="round" opacity="0.8" />
-          <circle cx="16" cy="16" r="1.5" fill={iconColor} />
-        </>
+        <g>
+          <path
+            d="M16 8c-3 0-5.4 2.4-5.4 5.4 0 3.9 5.4 9.6 5.4 9.6s5.4-5.7 5.4-9.6C21.4 10.4 19 8 16 8Z"
+            fill="white"
+          />
+          <circle cx="16" cy="13.3" r="2.1" fill={color} />
+        </g>
       )}
+
       {name === 'Notas' && (
-        <>
-          <rect x="8" y="6" width="16" height="20" rx="2" fill="white" />
-          <path d="M8 10 H24 M8 14 H22 M8 18 H20 M8 22 H18" stroke={iconColor} strokeWidth="2" strokeLinecap="round" opacity="0.7" />
-          <path d="M24 6 V26" stroke={iconColor} strokeWidth="2" strokeLinecap="round" opacity="0.5" />
-        </>
+        <g>
+          <rect x="9" y="8" width="14" height="16" rx="2" fill="white" />
+          <path d="M12 13h8M12 16.5h8M12 20h5" stroke={color} strokeWidth="1.5" strokeLinecap="round" />
+        </g>
       )}
+
       {name === 'Calendário' && (
-        <>
-          <rect x="6" y="6" width="20" height="20" rx="2" fill="white" />
-          <rect x="10" y="6" width="12" height="4" rx="1" fill={iconColor} />
-          <path d="M10 12 H22 M10 16 H22 M10 20 H22" stroke={iconColor} strokeWidth="2" strokeLinecap="round" opacity="0.6" />
-          <rect x="14" y="24" width="4" height="4" fill={iconColor} />
-        </>
+        <g>
+          <rect x="8.5" y="9" width="15" height="14.5" rx="2.5" fill="white" />
+          <path d="M8.5 13.5h15" stroke={color} strokeWidth="1.5" />
+          <text x="16" y="21" textAnchor="middle" fontSize="7" fontWeight="700" fill={color}>
+            17
+          </text>
+        </g>
       )}
+
       {name === 'Ajustes' && (
-        <>
-          <path d="M16 8 Q16 4 20 4 Q24 8 24 12 Q24 16 20 16 Q24 20 20 20 Q16 24 12 20 Q8 20 8 16 Q8 12 12 12 Q4 8 4 4 Q8 4 8 8 Q4 12 4 16 Q12 16 12 20 Q8 20 8 24 Q4 24 4 28 Q12 28 12 24 Q16 28 16 24 Q20 24 20 20 Q24 20 24 16 Q20 12 20 8 Q16 4 16 8 Z" fill="white" />
-          <circle cx="16" cy="16" r="4" fill={iconColor} />
-        </>
+        <g>
+          <circle cx="16" cy="16" r="3.2" stroke="white" strokeWidth="1.8" />
+          <path
+            d="M16 8.2v2.2M16 21.6v2.2M23.8 16h-2.2M10.4 16H8.2M21.5 10.5l-1.6 1.6M12.1 19.9l-1.6 1.6M21.5 21.5l-1.6-1.6M12.1 12.1 10.5 10.5"
+            stroke="white"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+        </g>
       )}
     </svg>
   );

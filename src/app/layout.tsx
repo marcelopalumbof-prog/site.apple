@@ -2,22 +2,32 @@ import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
 
-/* Inter como fallback tipográfico */
+/* Inter como fonte principal (fallback SF Pro no macOS/iOS). */
 const inter = Inter({
   subsets: ['latin'],
   variable: '--font-inter',
   display: 'swap',
   preload: true,
-  weight: ['300', '400', '500', '600', '700'],
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://www.apple.com.br/iphone-duo'),
+  metadataBase: new URL('https://www.apple.com'),
   title: 'iPhone Duo | Apple (Brasil)',
   description:
     'Conheça o iPhone Duo, o primeiro iPhone dobrável da Apple. Design em titânio, tela interna no formato tablet e câmeras profissionais. Pré-encomende agora.',
-  keywords: 'iPhone Duo, iPhone dobrável, Apple, iPhone, lançamento, titânio, câmera',
+  keywords: [
+    'iPhone Duo',
+    'iPhone dobrável',
+    'Apple',
+    'iPhone',
+    'lançamento',
+    'titânio',
+    'câmera',
+    'conceito',
+  ],
   authors: [{ name: 'Apple Concept' }],
+  creator: 'Apple Concept',
+  alternates: { canonical: '/' },
   openGraph: {
     title: 'iPhone Duo | Apple',
     description:
@@ -25,12 +35,13 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'pt_BR',
     siteName: 'Apple',
+    url: '/',
     images: [
       {
-        url: '/images/og-iphone-duo.jpg',
+        url: '/og-iphone-duo.jpg',
         width: 1200,
         height: 630,
-        alt: 'iPhone Duo',
+        alt: 'iPhone Duo — o primeiro iPhone dobrável da Apple',
       },
     ],
   },
@@ -39,38 +50,52 @@ export const metadata: Metadata = {
     title: 'iPhone Duo | Apple',
     description:
       'O primeiro iPhone dobrável da Apple. Design em titânio, tela interna no formato tablet e câmeras profissionais.',
-    images: ['/images/og-iphone-duo.jpg'],
+    images: ['/og-iphone-duo.jpg'],
   },
-  robots: 'index, follow',
+  robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = {
   themeColor: '#000000',
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+const productJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: 'iPhone Duo',
+  description:
+    'O primeiro iPhone dobrável da Apple, com chassi de titânio grau 5 e tela interna no formato tablet.',
+  brand: { '@type': 'Brand', name: 'Apple' },
+  image: 'https://www.apple.com/og-iphone-duo.jpg',
+  offers: {
+    '@type': 'Offer',
+    priceCurrency: 'BRL',
+    price: '12999.00',
+    availability: 'https://schema.org/PreOrder',
+  },
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className="scroll-smooth">
-      <head>
-        <link rel="icon" href="/favicon.ico" />
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        {/* Preconnect para fontes e assets */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-      </head>
-      <body className={inter.className}>
+    <html lang="pt-BR" className={inter.variable}>
+      <body className="bg-black font-sans text-white antialiased">
+        <a
+          href="#hero"
+          className="sr-only z-[100] rounded-full bg-white px-5 py-3 text-sm font-medium text-black focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        >
+          Pular para o conteúdo
+        </a>
         {children}
         <noscript>
           <strong>Este site funciona melhor com JavaScript ativado.</strong>
         </noscript>
+        <script
+          type="application/ld+json"
+          // JSON-LD é conteúdo estático e confiável definido acima.
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
+        />
       </body>
     </html>
   );

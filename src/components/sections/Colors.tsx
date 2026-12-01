@@ -1,156 +1,194 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useRef, useState } from 'react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { adjustedDuration, prefersReducedMotion } from '@/lib/animations';
+import { useRef, useState } from 'react';
+import { useGSAP } from '@gsap/react';
+import { gsap, adjustedDuration, prefersReducedMotion } from '@/lib/animations';
 
 /**
  * Colors
- * - Troca interativa de cores do iPhone Duo.
- * - Clicar em uma cor atualiza o aparelho mostrado.
- * - Animação suave de transição de cor.
+ * - Troca interativa de acabamento.
+ * - Como temos a foto real do aparelho em titânio laranja, os outros acabamentos
+ *   são simulados com filtros CSS (saturação/matiz/brilho) — a troca é real e visível.
+ * - Abaixo, a foto real da linha completa (três aparelhos) fecha a seção.
  */
 interface ColorOption {
   id: string;
   name: string;
-  hex: string;
-  device: string;
+  swatch: string;
+  /** Filtro CSS aplicado à foto base (laranja). */
+  filter: string;
 }
 
 const COLORS: ColorOption[] = [
-  { id: 'titânio', name: 'Titânio Natural', hex: '#c7c7cc', device: '#b8b8be' },
-  { id: 'azul', name: 'Azul Titânio', hex: '#0071e3', device: '#1d77e8' },
-  { id: 'branco', name: 'Branco Titânio', hex: '#f5f5f7', device: '#e6e6e9' },
-  { id: 'preto', name: 'Preto Titânio', hex: '#1d1d1f', device: '#2c2c2e' },
+  { id: 'laranja', name: 'Laranja Titânio', swatch: '#c97a4a', filter: 'none' },
+  { id: 'natural', name: 'Titânio Natural', swatch: '#c7c7cc', filter: 'saturate(0.15) brightness(1.05)' },
+  { id: 'azul', name: 'Azul Titânio', swatch: '#3a6ea5', filter: 'hue-rotate(175deg) saturate(1.1) brightness(1.02)' },
+  { id: 'preto', name: 'Preto Titânio', swatch: '#2c2c2e', filter: 'saturate(0) brightness(0.5) contrast(1.1)' },
 ];
 
-interface ColorsProps {
-  className?: string;
-}
-
-export default function Colors({ className }: ColorsProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
+export default function Colors({ className }: { className?: string }) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const headingRef = useRef<HTMLDivElement>(null);
   const deviceRef = useRef<HTMLDivElement>(null);
-  const [selectedColor, setSelectedColor] = useState<ColorOption>(COLORS[0]);
+  const lineupRef = useRef<HTMLDivElement>(null);
+  const [selected, setSelected] = useState<ColorOption>(COLORS[0]);
 
-  useEffect(() => {
-    if (prefersReducedMotion()) {
-      gsap.set([containerRef.current, deviceRef.current], {
-        autoAlpha: 1,
-        scale: 1,
-        clearProps: 'all',
+  useGSAP(
+    () => {
+      if (prefersReducedMotion()) {
+        gsap.set([headingRef.current, deviceRef.current, lineupRef.current], {
+          autoAlpha: 1,
+          y: 0,
+        });
+        return;
+      }
+
+      gsap.from(headingRef.current, {
+        autoAlpha: 0,
+        y: 30,
+        duration: adjustedDuration(0.7),
+        ease: 'power2.out',
+        scrollTrigger: { trigger: headingRef.current, start: 'top 88%', once: true },
       });
-      return;
-    }
 
-    gsap.set(containerRef.current, { autoAlpha: 0, y: 40 });
+      gsap.from(deviceRef.current, {
+        autoAlpha: 0,
+        y: 40,
+        duration: adjustedDuration(0.8),
+        ease: 'power2.out',
+        scrollTrigger: { trigger: deviceRef.current, start: 'top 88%', once: true },
+      });
 
-    gsap.to(containerRef.current, {
-      autoAlpha: 1,
-      y: 0,
-      duration: adjustedDuration(0.8),
-      ease: 'power2.out',
-      scrollTrigger: {
-        trigger: containerRef.current,
-        start: 'top 85%',
-        toggleActions: 'play none none reverse',
-        once: true,
-      },
-    });
-
-    return () => {
-      ScrollTrigger.getAll().forEach((t) => t.kill());
-    };
-  }, []);
+      gsap.from(lineupRef.current, {
+        autoAlpha: 0,
+        y: 48,
+        duration: adjustedDuration(0.8),
+        ease: 'power2.out',
+        scrollTrigger: { trigger: lineupRef.current, start: 'top 88%', once: true },
+      });
+    },
+    { scope: sectionRef }
+  );
 
   const handleSelect = (color: ColorOption) => {
-    setSelectedColor(color);
-    if (deviceRef.current && !prefersReducedMotion()) {
-      gsap.to(deviceRef.current, {
-        scale: 0.92,
-        duration: 0.15,
-        ease: 'power2.in',
-        onComplete: () => {
-          gsap.to(deviceRef.current, {
-            scale: 1,
-            duration: 0.4,
-            ease: 'power2.out',
-            backgroundColor: color.device,
-          });
-        },
-      });
+    setSelected(color);
+    if (!prefersReducedMotion() && deviceRef.current) {
+      gsap.fromTo(
+        deviceRef.current,
+        { scale: 0.97 },
+        { scale: 1, duration: 0.5, ease: 'power2.out' }
+      );
     }
   };
 
   return (
     <section
-      ref={containerRef}
-      className={[
-        'relative w-full bg-black overflow-hidden',
-        className,
-      ].join(' ')}
-      aria-label="Escolha a cor do iPhone Duo"
+      ref={sectionRef}
+      id="cores"
+      className={['relative w-full overflow-hidden bg-black', className].filter(Boolean).join(' ')}
+      aria-label="Escolha o acabamento do iPhone Duo"
     >
-      <div className="relative max-w-6xl mx-auto px-6 py-24 md:py-36">
-        <div className="text-center mb-20 md:mb-28">
-          <span className="text-xs font-medium tracking-widest text-apple-blue uppercase mb-3 block">
+      <div className="relative mx-auto max-w-6xl px-6 py-24 md:py-32">
+        {/* Cabeçalho */}
+        <div ref={headingRef} className="mx-auto mb-14 max-w-2xl text-center md:mb-20">
+          <span className="mb-4 block text-xs font-medium uppercase tracking-[0.2em] text-apple-link">
             Acabamentos
           </span>
-          <h2 className="text-[clamp(2.5rem,7vw,5rem)] font-display font-medium tracking-tighter text-white mb-6">
-            Quatro acabamentos.<br />
-            Um só desejo.
+          <h2 className="font-display text-[clamp(2.3rem,6vw,4.5rem)] font-medium leading-[1.04] tracking-tighter text-white">
+            Quatro acabamentos.
+            <br />
+            <span className="text-soft">Um só desejo.</span>
           </h2>
-          <p className="text-[clamp(1.1rem,1.5vw,1.25rem)] text-soft max-w-xl mx-auto leading-relaxed">
-            Escolha o titânio que mais combina com você. Cada acabamento é
-            usinado com precisão e escovado à mão.
+          <p className="mx-auto mt-6 max-w-xl text-[clamp(1rem,1.4vw,1.2rem)] leading-relaxed text-soft">
+            Escolha o titânio que combina com você. Cada acabamento é usinado com
+            precisão e escovado à mão.
           </p>
         </div>
 
-        {/* Opções de cor */}
-        <div className="flex flex-wrap justify-center gap-6 mb-20 md:mb-28">
-          {COLORS.map((color) => (
-            <button
-              key={color.id}
-              onClick={() => handleSelect(color)}
-              className={[
-                'w-24 h-24 rounded-full border relative overflow-hidden cursor-pointer transition-all duration-300 group focus:outline-none focus:ring-2 focus:ring-apple-blue focus:ring-offset-2 focus:ring-offset-black',
-                selectedColor.id === color.id
-                  ? 'ring-4 ring-white scale-110 shadow-[0_0_30px_rgba(255,255,255,0.4)]'
-                  : 'border-white/10 hover:border-white/40 hover:scale-105',
-              ].join(' ')}
-              aria-pressed={selectedColor.id === color.id}
-              aria-label={color.name}
-              data-magnet
-            >
-              <div
-                className="absolute inset-0"
-                style={{ backgroundColor: color.hex }}
-              />
-              <span className="absolute bottom-1 left-1/2 -translate-x-1/2 text-[0.65rem] font-medium text-white/70 uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity">
-                {color.name}
-              </span>
-            </button>
-          ))}
+        {/* Seletor de cores */}
+        <div
+          className="mb-12 flex flex-wrap justify-center gap-4 md:gap-6"
+          role="group"
+          aria-label="Selecionar acabamento"
+        >
+          {COLORS.map((color) => {
+            const isActive = selected.id === color.id;
+            return (
+              <button
+                key={color.id}
+                type="button"
+                onClick={() => handleSelect(color)}
+                aria-pressed={isActive}
+                aria-label={color.name}
+                className={[
+                  'group relative h-12 w-12 rounded-full transition-all duration-300 focus-visible:outline-none md:h-14 md:w-14',
+                  isActive
+                    ? 'ring-2 ring-white ring-offset-4 ring-offset-black'
+                    : 'ring-1 ring-white/20 hover:ring-white/50',
+                ].join(' ')}
+                data-magnet
+              >
+                <span
+                  className="absolute inset-0 rounded-full"
+                  style={{ backgroundColor: color.swatch }}
+                  aria-hidden="true"
+                />
+                <span className="sr-only">{color.name}</span>
+              </button>
+            );
+          })}
         </div>
 
-        {/* Dispositivo na cor selecionada */}
-        <div className="flex justify-center items-end min-h-[500px]">
-          <div ref={deviceRef} className="relative w-full max-w-md aspect-[9/19] z-10">
+        {/* Aparelho na cor selecionada */}
+        <div className="relative flex flex-col items-center">
+          <div
+            className="pointer-events-none absolute left-1/2 top-1/2 h-[70%] w-[60%] -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
+            style={{ background: 'radial-gradient(circle, rgba(0,113,227,0.18) 0%, transparent 70%)' }}
+            aria-hidden="true"
+          />
+          <div ref={deviceRef} className="relative w-full max-w-sm">
             <Image
               src="/images/colors-iphone-duo-orange.webp"
-              alt={`iPhone Duo na cor ${selectedColor.name}`}
-              width={1200}
-              height={1600}
+              alt={`iPhone Duo no acabamento ${selected.name}`}
+              width={447}
+              height={447}
+              sizes="(max-width: 768px) 80vw, 384px"
               loading="lazy"
-              className="w-full h-full object-contain transition-colors duration-500"
-              style={{ objectFit: 'contain' }}
+              className="h-auto w-full select-none object-contain"
+              style={{
+                filter: selected.filter,
+                transition: 'filter 600ms cubic-bezier(0.2, 0, 0, 1)',
+              }}
             />
+          </div>
+          <p className="mt-6 text-sm font-medium tracking-tight text-white" aria-live="polite">
+            {selected.name}
+          </p>
+        </div>
+
+        {/* Linha completa (foto real) */}
+        <div ref={lineupRef} className="mt-20 md:mt-28">
+          <div className="relative mx-auto max-w-4xl overflow-hidden rounded-[2rem] border border-white/10 shadow-premium">
+            <Image
+              src="/images/group-iphone-duo.webp"
+              alt="Linha do iPhone Duo: três aparelhos em acabamentos diferentes"
+              width={1200}
+              height={675}
+              sizes="(max-width: 1024px) 100vw, 896px"
+              loading="lazy"
+              className="h-auto w-full object-cover"
+            />
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-6 md:p-8">
+              <p className="text-sm font-medium text-white md:text-base">A linha Duo.</p>
+              <p className="text-xs uppercase tracking-[0.14em] text-white/50">
+                Titânio escovado em cada detalhe
+              </p>
+            </div>
           </div>
         </div>
 
-        <p className="mt-12 text-center text-xs text-gray-500 tracking-widest uppercase">
+        <p className="mt-10 text-center text-xs uppercase tracking-[0.2em] text-gray-400">
           As cores podem variar conforme a iluminação.
         </p>
       </div>
