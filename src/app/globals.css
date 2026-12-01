@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /* ==========================================================================
-   Base / reset — estética apple.com
+   Base / reset, estética apple.com
    ========================================================================== */
 :root {
   --font-inter: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display',

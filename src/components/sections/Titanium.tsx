@@ -114,7 +114,7 @@ export default function Titanium({ className }: { className?: string }) {
             <p className="mt-6 max-w-lg text-[clamp(1rem,1.4vw,1.2rem)] leading-relaxed text-soft">
               O chassi de titânio grau 5 do iPhone Duo oferece resistência
               excepcional com peso reduzido. A dobradiça de precisão abre e fecha
-              com um movimento de relógio de luxo — suave, firme, feito para durar.
+              com um movimento de relógio de luxo, suave, firme, feito para durar.
             </p>
 
             <ul className="mt-10 space-y-4">

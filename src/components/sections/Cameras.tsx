@@ -65,7 +65,7 @@ export default function Cameras({ className }: { className?: string }) {
       ref={sectionRef}
       id="cameras"
       className={['relative w-full overflow-hidden bg-black', className].filter(Boolean).join(' ')}
-      aria-label="Sistema de câmeras do iPhone Duo"
+      aria-label="Sistema de câmeras do iPhone 18 Pro Max"
     >
       <div className="relative mx-auto max-w-7xl px-6 py-24 md:py-32">
         <div className="grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
@@ -77,12 +77,12 @@ export default function Cameras({ className }: { className?: string }) {
             <h2 className="font-display text-[clamp(2.3rem,6vw,4.5rem)] font-medium leading-[1.04] tracking-tighter text-white">
               Zoom cinematográfico.
               <br />
-              <span className="text-soft">Dois ângulos, uma visão.</span>
+              <span className="text-soft">Três ângulos, uma visão.</span>
             </h2>
             <p className="mt-6 max-w-lg text-[clamp(1rem,1.4vw,1.2rem)] leading-relaxed text-soft">
-              O sistema de câmeras duplo do iPhone Duo captura cada detalhe em
+              O sistema de câmeras Pro do iPhone 18 Pro Max captura cada detalhe em
               qualquer abertura. Do modo Noturno ao HDR inteligente, tudo com
-              qualidade de cinema no seu bolso — ou na sua mesa.
+              qualidade de cinema no seu bolso ou na sua mesa.
             </p>
 
             <div className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -109,7 +109,7 @@ export default function Cameras({ className }: { className?: string }) {
               <Image
                 ref={imageRef}
                 src="/images/cameras-closeup.webp"
-                alt="Close-up do módulo de câmeras do iPhone Duo em titânio rosa"
+                alt="Close-up do módulo de câmeras do iPhone 18 Pro Max em roxo"
                 width={848}
                 height={1264}
                 sizes="(max-width: 1024px) 90vw, 480px"
@@ -119,9 +119,9 @@ export default function Cameras({ className }: { className?: string }) {
             </div>
             {/* Legenda sobre a imagem */}
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-6">
-              <p className="text-sm font-medium text-white">Sistema de câmera dupla</p>
+              <p className="text-sm font-medium text-white">Sistema de câmera Pro</p>
               <p className="text-xs uppercase tracking-[0.14em] text-white/50">
-                Grande angular + ultrawide
+                Grande angular, teleobjetivo e ultrawide
               </p>
             </div>
           </div>

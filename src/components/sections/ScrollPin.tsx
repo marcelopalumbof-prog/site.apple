@@ -74,6 +74,7 @@ export default function ScrollPin({ className }: { className?: string }) {
   return (
     <section
       ref={sectionRef}
+      id="duo"
       className={['relative w-full overflow-hidden bg-black', className].filter(Boolean).join(' ')}
       aria-label="iPhone Duo se desdobrando conforme você rola"
     >

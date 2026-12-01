@@ -58,7 +58,7 @@ export default function MagneticCursor() {
       dot.style.transform = `translate3d(${mouse.x}px, ${mouse.y}px, 0) translate(-50%, -50%)`;
     };
 
-    // O anel persegue o ponto com interpolação — cria o atraso "premium".
+    // O anel persegue o ponto com interpolação, criando o atraso "premium".
     const render = () => {
       ringPos.x += (mouse.x - ringPos.x) * 0.2;
       ringPos.y += (mouse.y - ringPos.y) * 0.2;

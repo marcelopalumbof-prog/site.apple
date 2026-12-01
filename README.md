@@ -1,6 +1,6 @@
-# iPhone Duo — Site Conceito Ultra Premium
+# Apple | Site Conceito Ultra Premium
 
-Site conceito para o lançamento do iPhone Duo, o primeiro iPhone dobrável da Apple, no estilo apple.com.
+Site conceito da Apple apresentando três iPhones: o **iPhone Duo** (o primeiro dobrável), o **iPhone 17 Pro Max** (em três acabamentos: Prata, Laranja Cósmico e Azul Profundo) e o **iPhone 18 Pro Max** (em Roxo), no estilo apple.com.
 
 ## Stack
 
@@ -21,7 +21,7 @@ Abra `http://localhost:3000`.
 
 ## Imagens
 
-As imagens são placeholders em SVG. Substitua por renders fotorrealistas em `.webp` na pasta `public/images/` para produção.
+Fotos reais dos aparelhos em `.webp`/`.png` na pasta `public/images/`. As fontes originais ficam em `sources/images/` (fora do bundle).
 
 ## Acessibilidade e performance
 

@@ -9,7 +9,7 @@ import { ArrowRight } from 'lucide-react';
 /**
  * CTA
  * - Chamada final "Comprar" em fundo claro (contraste premium apple.com).
- * - Usa a foto real do iPhone Duo branco para fechar a narrativa.
+ * - Usa a foto real do iPhone Duo branco para fechar a narrativa da linha Apple.
  * - Microinteração no botão e revelação suave ao entrar no viewport.
  */
 export default function CTA({ className }: { className?: string }) {
@@ -43,7 +43,7 @@ export default function CTA({ className }: { className?: string }) {
       ref={sectionRef}
       id="comprar"
       className={['relative w-full overflow-hidden bg-[#fbfbfd] text-black', className].filter(Boolean).join(' ')}
-      aria-label="Comprar o iPhone Duo"
+      aria-label="Comprar na Apple"
     >
       <div className="relative mx-auto max-w-4xl px-6 py-24 text-center md:py-32">
         <span data-reveal className="mb-6 block text-xs font-medium uppercase tracking-[0.2em] text-apple-link-light">
@@ -54,7 +54,7 @@ export default function CTA({ className }: { className?: string }) {
           data-reveal
           className="mx-auto max-w-3xl font-display text-[clamp(2.6rem,7vw,5rem)] font-semibold leading-[0.98] tracking-tightest text-black"
         >
-          iPhone Duo.
+          Escolha o seu iPhone.
           <br />
           Disponível agora.
         </h2>
@@ -63,8 +63,8 @@ export default function CTA({ className }: { className?: string }) {
           data-reveal
           className="mx-auto mt-7 max-w-xl text-[clamp(1.05rem,1.5vw,1.3rem)] leading-relaxed text-gray-600"
         >
-          O primeiro iPhone dobrável. Disponível em três acabamentos.
-          Pré-encomende com entrega no dia do lançamento.
+          iPhone Duo, iPhone 17 Pro Max e iPhone 18 Pro Max. Pré-encomende com
+          entrega no dia do lançamento.
         </p>
 
         <div data-reveal className="mt-10 flex justify-center">
@@ -73,7 +73,7 @@ export default function CTA({ className }: { className?: string }) {
             target="_blank"
             rel="noopener noreferrer"
             className="group inline-flex items-center justify-center gap-2 rounded-full bg-black px-10 py-4 text-lg font-medium tracking-tight text-white shadow-premium transition-all duration-300 hover:scale-[1.03] hover:bg-[#1d1d1f]"
-            aria-label="Comprar iPhone Duo (abre em nova aba)"
+            aria-label="Comprar iPhone (abre em nova aba)"
             data-magnet
           >
             Comprar

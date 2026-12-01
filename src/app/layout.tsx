@@ -12,11 +12,13 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.apple.com'),
-  title: 'iPhone Duo | Apple (Brasil)',
+  title: 'Apple | iPhone Duo, 17 Pro Max e 18 Pro Max',
   description:
-    'Conheça o iPhone Duo, o primeiro iPhone dobrável da Apple. Design em titânio, tela interna no formato tablet e câmeras profissionais. Pré-encomende agora.',
+    'Conheça o iPhone Duo, o primeiro iPhone dobrável da Apple, o iPhone 17 Pro Max em três acabamentos e o iPhone 18 Pro Max em roxo. Pré-encomende agora.',
   keywords: [
     'iPhone Duo',
+    'iPhone 17 Pro Max',
+    'iPhone 18 Pro Max',
     'iPhone dobrável',
     'Apple',
     'iPhone',
@@ -29,9 +31,9 @@ export const metadata: Metadata = {
   creator: 'Apple Concept',
   alternates: { canonical: '/' },
   openGraph: {
-    title: 'iPhone Duo | Apple',
+    title: 'Apple | iPhone Duo, 17 Pro Max e 18 Pro Max',
     description:
-      'O primeiro iPhone dobrável da Apple. Design em titânio, tela interna no formato tablet e câmeras profissionais.',
+      'iPhone Duo dobrável, iPhone 17 Pro Max em três acabamentos e iPhone 18 Pro Max em roxo. Tudo em um só lugar.',
     type: 'website',
     locale: 'pt_BR',
     siteName: 'Apple',
@@ -41,15 +43,15 @@ export const metadata: Metadata = {
         url: '/og-iphone-duo.jpg',
         width: 1200,
         height: 630,
-        alt: 'iPhone Duo — o primeiro iPhone dobrável da Apple',
+        alt: 'Linha Apple: iPhone Duo, iPhone 17 Pro Max e iPhone 18 Pro Max',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'iPhone Duo | Apple',
+    title: 'Apple | iPhone Duo, 17 Pro Max e 18 Pro Max',
     description:
-      'O primeiro iPhone dobrável da Apple. Design em titânio, tela interna no formato tablet e câmeras profissionais.',
+      'iPhone Duo dobrável, iPhone 17 Pro Max em três acabamentos e iPhone 18 Pro Max em roxo.',
     images: ['/og-iphone-duo.jpg'],
   },
   robots: { index: true, follow: true },
@@ -64,9 +66,9 @@ export const viewport: Viewport = {
 const productJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Product',
-  name: 'iPhone Duo',
+  name: 'iPhone Duo, iPhone 17 Pro Max e iPhone 18 Pro Max',
   description:
-    'O primeiro iPhone dobrável da Apple, com chassi de titânio grau 5 e tela interna no formato tablet.',
+    'Linha iPhone da Apple: iPhone Duo dobrável com chassi de titânio grau 5, iPhone 17 Pro Max em três acabamentos e iPhone 18 Pro Max em roxo.',
   brand: { '@type': 'Brand', name: 'Apple' },
   image: 'https://www.apple.com/og-iphone-duo.jpg',
   offers: {
@@ -93,7 +95,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </noscript>
         <script
           type="application/ld+json"
-          // JSON-LD é conteúdo estático e confiável definido acima.
+          // JSON-LD e conteudo estatico e confiavel definido acima.
           dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
         />
       </body>

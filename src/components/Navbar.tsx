@@ -7,8 +7,9 @@ import { gsap, adjustedDuration, prefersReducedMotion } from '@/lib/animations';
 import { Menu, X, Search, ShoppingBag } from 'lucide-react';
 
 const links = [
-  { href: '#modelos', label: 'Modelos' },
   { href: '#duo', label: 'iPhone Duo' },
+  { href: '#cores', label: 'iPhone 17 Pro Max' },
+  { href: '#cameras', label: 'iPhone 18 Pro Max' },
   { href: '#especificacoes', label: 'Especificações' },
   { href: '#comparativo', label: 'Comparativo' },
 ];
@@ -35,7 +36,7 @@ function AppleLogo({ className }: { className?: string }) {
 /**
  * Navbar
  * - Barra fixa com vidro fosco (backdrop blur) no estilo apple.com.
- * - Logo da Apple em vetor + wordmark "iPhone Duo".
+ * - Logo da Apple em vetor + wordmark "Apple".
  * - Menu mobile acessível (aria-expanded / aria-controls).
  */
 export default function Navbar() {
@@ -69,17 +70,17 @@ export default function Navbar() {
         <Link
           href="#hero"
           className="group flex items-center gap-2.5 rounded-full py-2 pr-2 text-white"
-          aria-label="Apple iPhone Duo — início"
+          aria-label="Apple, início"
           data-magnet
         >
           <AppleLogo className="h-6 w-auto text-white transition-opacity duration-200 group-hover:opacity-80 md:h-7" />
           <span className="font-display text-[clamp(0.95rem,1.1vw,1.15rem)] font-medium tracking-tight">
-            iPhone Duo
+            Apple
           </span>
         </Link>
 
         {/* Links desktop */}
-        <div className="hidden items-center gap-9 text-sm font-medium tracking-tight md:flex">
+        <div className="hidden items-center gap-7 text-sm font-medium tracking-tight lg:flex">
           {links.map((link) => (
             <Link
               key={link.href}
@@ -119,7 +120,7 @@ export default function Navbar() {
           </button>
           <button
             type="button"
-            className="rounded-full p-2.5 text-white/70 transition-colors hover:text-white md:hidden"
+            className="rounded-full p-2.5 text-white/70 transition-colors hover:text-white lg:hidden"
             onClick={() => setIsOpen((prev) => !prev)}
             aria-label={isOpen ? 'Fechar menu' : 'Abrir menu'}
             aria-expanded={isOpen}
@@ -131,11 +132,11 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Menu mobile — renderizado só quando aberto para não criar links focáveis ocultos */}
+      {/* Menu mobile: renderizado so quando aberto, para nao criar links focaveis ocultos */}
       {isOpen && (
         <div
           id="mobile-menu"
-          className="animate-[fade-in_0.2s_ease-out] border-t border-white/5 bg-black/95 backdrop-blur-xl md:hidden"
+          className="animate-[fade-in_0.2s_ease-out] border-t border-white/5 bg-black/95 backdrop-blur-xl lg:hidden"
         >
           <div className="space-y-1 px-5 py-4">
             {links.map((link) => (

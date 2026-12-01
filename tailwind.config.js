@@ -7,7 +7,7 @@ module.exports = {
   ],
   theme: {
     extend: {
-      // Paleta Apple — mantém a escala `gray` padrão do Tailwind intacta.
+      // Paleta Apple: mantém a escala `gray` padrão do Tailwind intacta.
       colors: {
         black: '#000000',
         white: '#fbfbfd',

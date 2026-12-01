@@ -9,7 +9,7 @@ import { gsap, adjustedDuration, prefersReducedMotion } from '@/lib/animations';
  * Colors
  * - Troca interativa de acabamento.
  * - Temos a foto real do aparelho no Laranja Cósmico; Prata e Azul Profundo são
- *   simulados com filtros CSS (matiz/saturação/brilho) — a troca é real e visível.
+ *   simulados com filtros CSS (matiz/saturação/brilho), e a troca é real e visível.
  * - Ordem e cores seguem a linha real do iPhone 17 Pro Max.
  * - Abaixo, a foto real da linha completa (três aparelhos) fecha a seção.
  */
@@ -105,7 +105,7 @@ export default function Colors({ className }: { className?: string }) {
       ref={sectionRef}
       id="cores"
       className={['relative w-full overflow-hidden bg-black', className].filter(Boolean).join(' ')}
-      aria-label="Escolha o acabamento do iPhone Duo"
+      aria-label="Escolha o acabamento do iPhone 17 Pro Max"
     >
       <div className="relative mx-auto max-w-6xl px-6 py-24 md:py-32">
         {/* Cabeçalho */}
@@ -168,7 +168,7 @@ export default function Colors({ className }: { className?: string }) {
           <div ref={deviceRef} className="relative w-full max-w-sm">
             <Image
               src="/images/colors-iphone-duo-orange.webp"
-              alt={`iPhone Duo no acabamento ${selected.name}`}
+              alt={`iPhone 17 Pro Max no acabamento ${selected.name}`}
               width={447}
               height={447}
               sizes="(max-width: 768px) 80vw, 384px"
@@ -190,7 +190,7 @@ export default function Colors({ className }: { className?: string }) {
           <div className="relative mx-auto max-w-4xl overflow-hidden rounded-[2rem] border border-white/10 shadow-premium">
             <Image
               src="/images/group-iphone-duo.webp"
-              alt="Linha do iPhone Duo: três aparelhos em acabamentos diferentes"
+              alt="Linha de iPhone: três aparelhos em acabamentos diferentes"
               width={1200}
               height={675}
               sizes="(max-width: 1024px) 100vw, 896px"
@@ -198,7 +198,7 @@ export default function Colors({ className }: { className?: string }) {
               className="h-auto w-full object-cover"
             />
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-6 md:p-8">
-              <p className="text-sm font-medium text-white md:text-base">A linha Duo.</p>
+              <p className="text-sm font-medium text-white md:text-base">A linha iPhone.</p>
               <p className="text-xs uppercase tracking-[0.14em] text-white/50">
                 Acabamento escovado em cada detalhe
               </p>

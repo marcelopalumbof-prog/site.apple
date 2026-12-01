@@ -2,7 +2,7 @@
   "name": "iphone-duo",
   "version": "1.0.0",
   "private": true,
-  "description": "Site conceito ultra premium para o lançamento do iPhone Duo — primeiro iPhone dobrável da Apple, no estilo apple.com",
+  "description": "Site conceito ultra premium para o lançamento da linha iPhone da Apple: iPhone Duo, iPhone 17 Pro Max e iPhone 18 Pro Max, no estilo apple.com",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

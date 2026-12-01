@@ -9,8 +9,9 @@ import WordReveal from '@/components/ui/WordReveal';
 /**
  * Hero
  * - Tela cheia, fundo preto absoluto com um halo de estúdio.
- * - iPhone Duo real "flutuando" à direita; texto à esquerda (no mobile empilha).
- * - Título revelado palavra por palavra, parallax sutil e microinterações nos CTAs.
+ * - iPhone 18 Pro Max (PNG recortado, sem fundo) flutuando a direita;
+ *   texto a esquerda (no mobile empilha).
+ * - Titulo revelado palavra por palavra, parallax sutil e microinteracoes nos CTAs.
  */
 export default function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -73,7 +74,7 @@ export default function Hero() {
       ref={sectionRef}
       id="hero"
       className="relative flex min-h-screen w-full items-center overflow-hidden bg-black pt-24 pb-16 md:pt-28"
-      aria-label="Apresentação do iPhone Duo"
+      aria-label="Apresentação do iPhone 18 Pro Max"
     >
       {/* Halo de estúdio */}
       <div
@@ -96,21 +97,21 @@ export default function Hero() {
 
           <WordReveal
             as="h1"
-            text="iPhone Duo"
+            text="iPhone 18 Pro Max"
             stagger={0.08}
-            className="font-display text-[clamp(3.2rem,11vw,8rem)] font-semibold leading-[0.92] tracking-tightest text-white"
+            className="font-display text-[clamp(2.7rem,7.5vw,6.5rem)] font-semibold leading-[0.94] tracking-tightest text-white"
           />
 
           <p className="mx-auto mt-6 max-w-md text-[clamp(1.05rem,1.6vw,1.35rem)] leading-relaxed text-soft lg:mx-0">
-            O primeiro iPhone dobrável. Dois mundos, um só dispositivo — e uma
-            tela que se transforma diante dos seus olhos.
+            Câmeras Pro, chip A20 Pro e o acabamento Roxo. O iPhone mais avançado
+            já criado pela Apple.
           </p>
 
           <div className="mt-9 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
             <a
               href="#comprar"
               className="inline-flex w-full items-center justify-center rounded-full bg-white px-8 py-3.5 text-base font-medium tracking-tight text-black shadow-premium transition-all duration-300 hover:scale-[1.03] hover:bg-gray-100 sm:w-auto"
-              aria-label="Pré-encomendar iPhone Duo"
+              aria-label="Pré-encomendar iPhone 18 Pro Max"
               data-magnet
             >
               Pré-encomendar
@@ -118,7 +119,7 @@ export default function Hero() {
             <a
               href="#especificacoes"
               className="inline-flex w-full items-center justify-center rounded-full border border-white/15 px-8 py-3.5 text-base font-medium tracking-tight text-white transition-all duration-300 hover:border-white/40 hover:bg-white/5 sm:w-auto"
-              aria-label="Saber mais sobre as especificações do iPhone Duo"
+              aria-label="Saber mais sobre as especificações do iPhone 18 Pro Max"
               data-magnet
             >
               Saber mais
@@ -128,25 +129,25 @@ export default function Hero() {
           {/* Mini ficha */}
           <dl className="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-xs uppercase tracking-[0.15em] text-white/60 lg:justify-start">
             <div className="flex items-center gap-2">
-              <dt className="sr-only">Tela interna</dt>
-              <dd>7,9″</dd>
+              <dt className="sr-only">Tela</dt>
+              <dd>6,9″</dd>
             </div>
             <span className="h-1 w-1 rounded-full bg-white/20" aria-hidden="true" />
             <div className="flex items-center gap-2">
               <dt className="sr-only">Chip</dt>
-              <dd>A18 Pro</dd>
+              <dd>A20 Pro</dd>
             </div>
             <span className="h-1 w-1 rounded-full bg-white/20" aria-hidden="true" />
             <div className="flex items-center gap-2">
-              <dt className="sr-only">Material</dt>
-              <dd>Titânio grau 5</dd>
+              <dt className="sr-only">Acabamento</dt>
+              <dd>Roxo</dd>
             </div>
           </dl>
         </div>
 
         {/* Aparelho */}
         <div className="order-1 flex justify-center lg:order-2 lg:justify-end">
-          <div ref={phoneWrapRef} className="relative w-full max-w-[380px] sm:max-w-[440px] lg:max-w-[480px]">
+          <div ref={phoneWrapRef} className="relative w-full max-w-[300px] sm:max-w-[380px] lg:max-w-[440px]">
             {/* Brilho atrás do aparelho */}
             <div
               className="pointer-events-none absolute left-1/2 top-1/2 h-[70%] w-[85%] -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
@@ -155,12 +156,12 @@ export default function Hero() {
             />
             <div ref={phoneFloatRef} className="relative">
               <Image
-                src="/images/hero-iphone-duo.webp"
-                alt="iPhone Duo dobrável em titânio rosa, aberto, exibido contra fundo preto"
-                width={653}
-                height={915}
+                src="/images/iphone-18-pro-max.webp"
+                alt="iPhone 18 Pro Max em acabamento Roxo, vistas frontal e traseira"
+                width={990}
+                height={1551}
                 priority
-                sizes="(max-width: 768px) 80vw, 480px"
+                sizes="(max-width: 640px) 70vw, (max-width: 1024px) 380px, 440px"
                 className="h-auto w-full select-none object-contain drop-shadow-[0_40px_80px_rgba(0,0,0,0.6)]"
               />
             </div>
